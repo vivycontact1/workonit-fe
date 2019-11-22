@@ -1,0 +1,30 @@
+{
+  "cities": [
+    {
+      "value": "Tel Aviv",
+      "label": "Tel Aviv"
+    },
+    {
+      "value": "Jerusalem",
+      "label": "Jerusalem"
+    },
+    {
+      "value": "3 - Kramer",
+      "label": "Kramer"
+    },
+    {
+      "value": "4 - George",
+      "label": "George"
+    }
+  ],
+  "streets": [
+    {
+      "value": "HaYarkon",
+      "label": "HaYarkon"
+    },
+    {
+      "value": "Street 2",
+      "label": "Street 2"
+    }
+  ]
+}

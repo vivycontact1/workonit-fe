@@ -1,26 +1,30 @@
-import React from 'react';
-import logo from './logo.svg';
-import './App.css';
+import React from "react";
+import { makeStyles } from "@material-ui/core/styles";
+import Link from "@material-ui/core/Link";
+import { Typography, Divider } from "@material-ui/core";
 
-function App() {
+const useStyles = makeStyles(theme => ({
+  link: {
+    margin: theme.spacing(1)
+  }
+}));
+
+export default function App() {
+  const classes = useStyles();
+  const preventDefault = event => event.preventDefault();
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div>
+      <Typography>
+        <Link href="/" onClick={preventDefault} className={classes.link}>
+          Link
+        </Link>
+        <Divider />
+        <Link href="/form101" color="inherit" className={classes.link}>
+          Form101
+        </Link>
+        <Divider />
+      </Typography>
     </div>
   );
 }
-
-export default App;
