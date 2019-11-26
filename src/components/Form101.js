@@ -33,6 +33,7 @@ import WOTRadioGroup from "../custom/WOTRadioGroup.js";
 import WOTCheckBox from "../custom/WOTCheckBox.js";
 import WOTBoxWrapper from "../custom/WOTBoxWrapper.js";
 import FileUploadService from "../services/FileUploadService.js";
+import WOTMessage from "../custom/WOTMessage.js";
 
 const validate = values => {
   const errors = {};
@@ -351,17 +352,14 @@ class Form101 extends Component {
                         />
                       </WOTRadioGroup>
                     </WOTRadioGroup>
-                    <WOTTitle
-                      backgroundColor="red"
-                      title={texts.incomeAnotherSalaryFullCaution}
-                    />
+                    <WOTMessage title={texts.incomeAnotherSalaryFullCaution} />
                   </WOTSection>
                   <WOTSection title={texts.sectionChildDetails}>
                     <FieldArray name="children">
                       {({ fields }) =>
                         fields.map((name, index) => (
                           <Grid container alignItems="flex-start" key={name}>
-                            <Grid item size="12">
+                            <Grid item xs={12}>
                               <Tooltip title="Remove Child">
                                 <CancelIcon
                                   onClick={() => fields.remove(index)}
