@@ -10,7 +10,7 @@ import { FieldArray } from "react-final-form-arrays";
 import CancelIcon from "@material-ui/icons/Cancel";
 import AddCircleIcon from "@material-ui/icons/AddCircle";
 import CloudUploadIcon from "@material-ui/icons/CloudUpload";
-
+import { LinearProgress, CardContent } from "@material-ui/core";
 import {
   Typography,
   Grid,
@@ -32,34 +32,81 @@ import WOTTitle from "../custom/WOTTitle.js";
 import WOTRadioGroup from "../custom/WOTRadioGroup.js";
 import WOTCheckBox from "../custom/WOTCheckBox.js";
 import WOTBoxWrapper from "../custom/WOTBoxWrapper.js";
-import FileUploadService from "../services/FileUploadService.js";
+import HttpService from "../services/HttpService.js";
 import WOTMessage from "../custom/WOTMessage.js";
-
-const validate = values => {
-  const errors = {};
-  if (!values.firstName) {
-    errors.firstName = "Required";
-  }
-  if (!values.lastName) {
-    errors.lastName = "Required";
-  }
-  if (!values.email) {
-    errors.email = "Required";
-  }
-  return errors;
-};
+import WOTGrid from "../custom/WOTGrid.js";
 
 class Form101 extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      values: []
+      values: [],
+      idButtonDisabled: false,
+      idUploadFileName: null
     };
+    this.httpService = new HttpService();
+    this.signature = {};
+
+    /*file upload usage*/
   }
 
-  signature = {};
+  handleUploadFile = event => {
+    const data = new FormData();
+    let file = event.target.files[0];
+    console.log("Uploading file", event.target.files[0]);
+    data.append("file", event.target.files[0]);
+    //data.append("name", fieldName);
+    data.append("description", "this is a file upload");
+    if (this.state.idButtonDisabled) {
+      return;
+    }
+    this.setState({ idButtonDisabled: true });
+    setTimeout(3000);
+    this.httpService
+      .uploadFileToServer(data)
+      .then(response => {
+        console.log("File " + file.name + " is uploaded");
+        this.setState({ idButtonDisabled: false });
+        this.setState({ idUploadFileName: file.name });
+      })
+      .catch(function(error) {
+        console.log(error);
+        if (error.response) {
+          //HTTP error happened
+          console.log(
+            "Upload error. HTTP error/status code=",
+            error.response.status
+          );
+        } else {
+          //some other error happened
+          console.log("Upload error. HTTP error/status code=", error.message);
+        }
+      });
+  };
 
-  fileUploadService = new FileUploadService();
+  handleFileCancel = event => {
+    setTimeout(3000);
+    this.httpService
+      .deleteFile(this.state.idUploadFileName)
+      .then(response => {
+        console.log("File " + this.state.idUploadFileName + " is deleted");
+        this.setState({ idButtonDisabled: false });
+        this.setState({ idUploadFileName: null });
+      })
+      .catch(function(error) {
+        console.log(error);
+        if (error.response) {
+          //HTTP error happened
+          console.log(
+            "Upload error. HTTP error/status code=",
+            error.response.status
+          );
+        } else {
+          //some other error happened
+          console.log("Upload error. HTTP error/status code=", error.message);
+        }
+      });
+  };
 
   onSubmit = async values => {
     const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -68,11 +115,27 @@ class Form101 extends Component {
     window.alert(JSON.stringify(values, 0, 2));
   };
 
+  validate = values => {
+    /*const errors = {
+      employer: {
+        name: "",
+        address: "",
+        phone_number: "",
+        deduction_file_number: ""
+      },
+      employee: { first_name: "" }
+    };
+    if (!values.employee.first_name) {
+      errors.employee.first_name = "Required";
+    }
+    return errors;*/
+  };
+
   clear = () => {
     console.log(this.state.values);
     console.log(this.state.values.imageData);
-    this.state.values.imageData = null;
-    //this.setState({ values: { imageData: null } });
+    // this.state.values.imageData = null;
+    this.setState({ values: { imageData: null } });
     console.log(this.state.values.imageData);
     this.signature.clear();
   };
@@ -82,11 +145,6 @@ class Form101 extends Component {
     console.log(this.signature.toDataURL());
     this.state.values.imageData = this.signature.toDataURL();
     //this.setState({ values: { imageData: this.signature.toDataURL() } });
-  };
-
-  idUpload = event => {
-    console.log("clicked attach files");
-    console.log(this.fileUploadService.fileUpload(event));
   };
 
   render() {
@@ -110,9 +168,10 @@ class Form101 extends Component {
               }}
               initialValues={{
                 year: "2019",
+                employer: appData.employer,
                 employee: { additional_income: false }
               }}
-              validate={validate}
+              validate={this.validate}
               render={({
                 handleSubmit,
                 form: {
@@ -125,39 +184,38 @@ class Form101 extends Component {
               }) => (
                 <form onSubmit={handleSubmit} noValidate>
                   <WOTSection title={texts.mainHeader}>
-                    <FormLabel component="legend">שנת המס</FormLabel>
-                    <Grid item xs={12}>
-                      <Field
-                        name="year"
-                        fullWidth
-                        required
-                        component={TextField}
-                        type="year"
-                        disabled
-                        variant="outlined"
-                      />
-                    </Grid>
+                    <WOTTextFeild
+                      size="12"
+                      name="year"
+                      label={texts.year}
+                      disabled
+                    />
                   </WOTSection>
+
                   <WOTSection title={texts.sectionEmployerDetails}>
                     <WOTTextFeild
                       size="3"
                       name="employer.name"
                       label={texts.name}
+                      disabled
                     />
                     <WOTTextFeild
                       size="3"
                       name="employer.address"
                       label={texts.address}
+                      disabled
                     />
                     <WOTTextFeild
                       size="3"
-                      name="employer.phone-number"
+                      name="employer.phone_number"
                       label={texts.phone}
+                      disabled
                     />
                     <WOTTextFeild
                       size="3"
                       name="employer.deduction_file_number"
                       label={texts.deductionFileNumber}
+                      disabled
                     />
                   </WOTSection>
                   <WOTSection title={texts.sectionEmployeeDetails}>
@@ -178,22 +236,67 @@ class Form101 extends Component {
                       name="employee.id_number"
                       label={texts.idNumber}
                     />
-                    <Grid
-                      item
-                      size="6"
-                      style={{ paddingTop: 10, paddingRight: 10 }}
+                    <WOTGrid
+                      size="1"
+                      style={{
+                        paddingTop: 10,
+                        paddingRight: 10
+                      }}
                     >
                       <Button
+                        disabled={this.state.idButtonDisabled}
                         className={classes.button}
-                        onClick={event => this.idUpload(event)}
+                        onChange={event => this.handleUploadFile(event)}
+                        component="label"
                       >
                         <Tooltip title={texts.attachFiles}>
-                          <CloudUploadIcon
-                            style={{ fontSize: "50px", color: "green" }}
-                          ></CloudUploadIcon>
+                          {this.state.idButtonDisabled ? (
+                            <CloudUploadIcon
+                              style={{ fontSize: "50px" }}
+                            ></CloudUploadIcon>
+                          ) : (
+                            <CloudUploadIcon
+                              style={{ fontSize: "50px", color: "green" }}
+                            ></CloudUploadIcon>
+                          )}
                         </Tooltip>
+                        <input type="file" style={{ display: "none" }} />
                       </Button>
-                    </Grid>
+                    </WOTGrid>
+                    {this.state.idButtonDisabled ? (
+                      <WOTGrid
+                        size="5"
+                        style={{
+                          paddingTop: 40,
+                          paddingLeft: 10
+                        }}
+                      >
+                        <LinearProgress variant="query" />
+                      </WOTGrid>
+                    ) : null}
+
+                    {this.state.idUploadFileName ? (
+                      <CardContent>
+                        <Grid container>
+                          <Grid item xs={10}>
+                            <WOTMessage
+                              type="file"
+                              title={this.state.idUploadFileName}
+                            />
+                          </Grid>
+                          <Grid item xs={2}>
+                            <CancelIcon
+                              style={{
+                                fontSize: "50px",
+                                color: "red"
+                              }}
+                              onClick={event => this.handleFileCancel(event)}
+                            ></CancelIcon>
+                          </Grid>
+                        </Grid>
+                      </CardContent>
+                    ) : null}
+
                     <WOTDate
                       size="6"
                       name="employee.birth_date"
@@ -229,12 +332,12 @@ class Form101 extends Component {
                     />
                     <WOTTextFeild
                       size="6"
-                      name="employee.address.house_number"
+                      name="employee.phone"
                       label={texts.houseNumber}
                     />
                     <WOTTextFeild
                       size="6"
-                      name="employee.address.zip_code"
+                      name="employee.mobile"
                       label={texts.zipCode}
                       note={texts.zipCodeNote}
                     />
@@ -399,7 +502,7 @@ class Form101 extends Component {
                       }
                     </FieldArray>
 
-                    <Grid item size="12">
+                    <Grid item xs={12}>
                       <Tooltip title={texts.addChild}>
                         <AddCircleIcon
                           onClick={() => push("children", undefined)}
@@ -450,7 +553,11 @@ class Form101 extends Component {
                       name="employee.scholarship"
                       value="true"
                     />
-                    <WOTDate size="12"></WOTDate>
+                    <WOTDate
+                      size="12"
+                      name="employee.start_date"
+                      label={texts.incomeTaxYearDateCommencement}
+                    />
                   </WOTSection>
                   <WOTSection title={texts.sectionOtherIncomeDetails}>
                     <WOTRadioGroup label={texts.haveOtherIncomeQn}>
@@ -467,11 +574,11 @@ class Form101 extends Component {
                         value="true"
                       />
                     </WOTRadioGroup>
-                    <Grid item size="12">
+                    <WOTGrid item size="12">
                       <FormLabel component="legend">
                         {texts.additionalIncomeBreakDown}
                       </FormLabel>
-                    </Grid>
+                    </WOTGrid>
                     <WOTCheckBox
                       size="4"
                       label={texts.monthlyIncome}

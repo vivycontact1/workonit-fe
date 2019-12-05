@@ -1,7 +1,7 @@
 import React from "react";
 import { makeStyles } from "@material-ui/core/styles";
 import Typography from "@material-ui/core/Typography";
-import { blue, orange, red, green } from "@material-ui/core/colors";
+import { blue, orange, red, green, grey } from "@material-ui/core/colors";
 import { Paper, Grid } from "@material-ui/core";
 
 const useStyles = makeStyles(theme => ({
@@ -20,6 +20,8 @@ export default function WOTMessage(props) {
     backgroundColor = red[600];
   } else if (props.type === "success") {
     backgroundColor = green[400];
+  } else if (props.type === "file") {
+    backgroundColor = grey[400];
   }
 
   return (

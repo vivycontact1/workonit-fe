@@ -17,7 +17,6 @@ export default function WOTDatePicker(props) {
     <KeyboardDatePicker
       {...rest}
       name={props.name}
-      helperText={showError ? meta.error || meta.submitError : undefined}
       error={showError}
       format="yyyy/MM/dd"
       inputProps={restInput}
