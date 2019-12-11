@@ -9,8 +9,7 @@ import arrayMutators from "final-form-arrays";
 import { FieldArray } from "react-final-form-arrays";
 import CancelIcon from "@material-ui/icons/Cancel";
 import AddCircleIcon from "@material-ui/icons/AddCircle";
-import CloudUploadIcon from "@material-ui/icons/CloudUpload";
-import { LinearProgress, CardContent } from "@material-ui/core";
+import initialValues from "./../models/InitialValues.json";
 import {
   Typography,
   Grid,
@@ -32,87 +31,108 @@ import WOTTitle from "../custom/WOTTitle.js";
 import WOTRadioGroup from "../custom/WOTRadioGroup.js";
 import WOTCheckBox from "../custom/WOTCheckBox.js";
 import WOTBoxWrapper from "../custom/WOTBoxWrapper.js";
-import HttpService from "../services/HttpService.js";
+import FileService from "../services/FileService.js";
 import WOTMessage from "../custom/WOTMessage.js";
 import WOTGrid from "../custom/WOTGrid.js";
+import WOTFileUpload from "../custom/WOTFileUpload.js";
+import { validateEmail } from "./../utils/Constants.js";
+import RestService from "../services/RestService.js";
 
 class Form101 extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      values: [],
-      idButtonDisabled: false,
-      idUploadFileName: null
+      idAttachment: {
+        type: null,
+        fileName: null,
+        signedObject: null,
+        fileSize: null
+      },
+      seperateAttachment: {
+        type: null,
+        fileName: null,
+        signedObject: null,
+        fileSize: null
+      },
+      employer: null
     };
-    this.httpService = new HttpService();
+    this.FileService = new FileService();
+    this.restService = new RestService();
     this.signature = {};
-
     /*file upload usage*/
+    this.uploadHandler = this.uploadHandler.bind(this);
+    //this.seperatedUploadHandler = this.seperatedUploadHandler.bind(this);
+
+    /* for validations */
+
+    /* load default backend data */
+    this.getEmployerData();
+    this.differentIncomeCounter = 0;
   }
 
-  handleUploadFile = event => {
-    const data = new FormData();
-    let file = event.target.files[0];
-    console.log("Uploading file", event.target.files[0]);
-    data.append("file", event.target.files[0]);
-    //data.append("name", fieldName);
-    data.append("description", "this is a file upload");
-    if (this.state.idButtonDisabled) {
-      return;
+  getEmployerData = async () => {
+    let uuid = window.location.pathname.split("/").pop();
+    console.log(uuid);
+
+    if (!uuid) {
+      console.log("Not a valid Employer Link");
     }
-    this.setState({ idButtonDisabled: true });
-    setTimeout(3000);
-    this.httpService
-      .uploadFileToServer(data)
+
+    await this.restService
+      .get("https://forms.workonit.app/employer/" + uuid)
       .then(response => {
-        console.log("File " + file.name + " is uploaded");
-        this.setState({ idButtonDisabled: false });
-        this.setState({ idUploadFileName: file.name });
+        this.setState({ employer: response.data });
+        return response.data;
       })
       .catch(function(error) {
         console.log(error);
         if (error.response) {
           //HTTP error happened
-          console.log(
-            "Upload error. HTTP error/status code=",
-            error.response.status
-          );
+          console.log("Error Calling backend: ", error.response.status);
         } else {
           //some other error happened
           console.log("Upload error. HTTP error/status code=", error.message);
         }
       });
+    return;
   };
 
-  handleFileCancel = event => {
-    setTimeout(3000);
-    this.httpService
-      .deleteFile(this.state.idUploadFileName)
-      .then(response => {
-        console.log("File " + this.state.idUploadFileName + " is deleted");
-        this.setState({ idButtonDisabled: false });
-        this.setState({ idUploadFileName: null });
-      })
-      .catch(function(error) {
-        console.log(error);
-        if (error.response) {
-          //HTTP error happened
-          console.log(
-            "Upload error. HTTP error/status code=",
-            error.response.status
-          );
-        } else {
-          //some other error happened
-          console.log("Upload error. HTTP error/status code=", error.message);
-        }
-      });
+  incrementIncomeCounter = event => {
+    event.target.checked
+      ? ++this.differentIncomeCounter
+      : --this.differentIncomeCounter;
   };
+
+  uploadHandler(attachmentType, fileType, fileName, signedObject, size) {
+    console.log(
+      "in form" + attachmentType + fileType + fileName + signedObject + size
+    );
+    this.setState({
+      [attachmentType + "Attachment"]: {
+        type: fileType,
+        file_name: fileName,
+        signed_object: signedObject,
+        size: size
+      }
+    });
+  }
 
   onSubmit = async values => {
     const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
     await sleep(300);
-    console.log(values);
+    //console.log(values);
     window.alert(JSON.stringify(values, 0, 2));
+    //set values from file uploads
+    values.employee.id.attachment.type = this.state.idAttachment.type;
+    values.employee.id.attachment.file_name = this.state.idAttachment.file_name;
+    values.employee.id.attachment.signed_object = this.state.idAttachment.signed_object;
+    window.alert(JSON.stringify(values, 0, 2));
+  };
+
+  onChange = async values => {
+    values.employee.id.attachment.type = this.state.idAttachment.type;
+    values.employee.id.attachment.file_name = this.state.idAttachment.file_name;
+    values.employee.id.attachment.signed_object = this.state.idAttachment.signed_object;
   };
 
   validate = values => {
@@ -143,7 +163,7 @@ class Form101 extends Component {
   handleEnd = data => {
     console.log(this.signature.isEmpty());
     console.log(this.signature.toDataURL());
-    this.state.values.imageData = this.signature.toDataURL();
+    this.setState({ values: { imageData: this.signature.toDataURL() } });
     //this.setState({ values: { imageData: this.signature.toDataURL() } });
   };
 
@@ -168,8 +188,8 @@ class Form101 extends Component {
               }}
               initialValues={{
                 year: "2019",
-                employer: appData.employer,
-                employee: { additional_income: false }
+                employer: this.state.employer,
+                employee: initialValues.employee
               }}
               validate={this.validate}
               render={({
@@ -207,7 +227,7 @@ class Form101 extends Component {
                     />
                     <WOTTextFeild
                       size="3"
-                      name="employer.phone_number"
+                      name="employer.phone"
                       label={texts.phone}
                       disabled
                     />
@@ -224,83 +244,31 @@ class Form101 extends Component {
                       name="employee.first_name"
                       label={texts.firstName}
                       note={texts.employeeFirstNameNote}
+                      required
+                      validate
                     />
                     <WOTTextFeild
                       size="6"
                       name="employee.name"
                       label={texts.lastName}
                       note={texts.employeeFirstNameNote}
+                      required
                     />
+
                     <WOTTextFeild
                       size="6"
-                      name="employee.id_number"
+                      name="employee.id.number"
                       label={texts.idNumber}
+                      required
                     />
-                    <WOTGrid
-                      size="1"
-                      style={{
-                        paddingTop: 10,
-                        paddingRight: 10
-                      }}
-                    >
-                      <Button
-                        disabled={this.state.idButtonDisabled}
-                        className={classes.button}
-                        onChange={event => this.handleUploadFile(event)}
-                        component="label"
-                      >
-                        <Tooltip title={texts.attachFiles}>
-                          {this.state.idButtonDisabled ? (
-                            <CloudUploadIcon
-                              style={{ fontSize: "50px" }}
-                            ></CloudUploadIcon>
-                          ) : (
-                            <CloudUploadIcon
-                              style={{ fontSize: "50px", color: "green" }}
-                            ></CloudUploadIcon>
-                          )}
-                        </Tooltip>
-                        <input type="file" style={{ display: "none" }} />
-                      </Button>
+                    <WOTGrid size="6">
+                      <WOTFileUpload type="id" action={this.uploadHandler} />
                     </WOTGrid>
-                    {this.state.idButtonDisabled ? (
-                      <WOTGrid
-                        size="5"
-                        style={{
-                          paddingTop: 40,
-                          paddingLeft: 10
-                        }}
-                      >
-                        <LinearProgress variant="query" />
-                      </WOTGrid>
-                    ) : null}
-
-                    {this.state.idUploadFileName ? (
-                      <CardContent>
-                        <Grid container>
-                          <Grid item xs={10}>
-                            <WOTMessage
-                              type="file"
-                              title={this.state.idUploadFileName}
-                            />
-                          </Grid>
-                          <Grid item xs={2}>
-                            <CancelIcon
-                              style={{
-                                fontSize: "50px",
-                                color: "red"
-                              }}
-                              onClick={event => this.handleFileCancel(event)}
-                            ></CancelIcon>
-                          </Grid>
-                        </Grid>
-                      </CardContent>
-                    ) : null}
-
                     <WOTDate
                       size="6"
                       name="employee.birth_date"
                       label={texts.birthDate}
+                      required={true}
                     />
                     <WOTDate
                       size="6"
@@ -312,17 +280,20 @@ class Form101 extends Component {
                       name="employee.address.city"
                       label={texts.city}
                       data={appData.cities}
+                      required={true}
                     />
                     <WOTSelect
                       size="3"
                       name="employee.address.street"
                       label={texts.street}
                       data={appData.streets}
+                      required={true}
                     />
                     <WOTTextFeild
                       size="3"
                       name="employee.address.house_number"
                       label={texts.houseNumber}
+                      required={true}
                     />
                     <WOTTextFeild
                       size="3"
@@ -345,6 +316,8 @@ class Form101 extends Component {
                       size="12"
                       name="employee.email"
                       label={texts.email}
+                      required={true}
+                      validator={validateEmail}
                     />
                     <WOTRadioGroup size="3" label={texts.gender}>
                       <WOTRadioButton
@@ -384,18 +357,12 @@ class Form101 extends Component {
                         name="employee.marital_status"
                         value="SEPERATE"
                       />
-                      <Grid
-                        item
-                        size="6"
-                        style={{ paddingTop: 10, paddingRight: 10 }}
-                      >
-                        <Tooltip title={texts.attachFiles}>
-                          <CloudUploadIcon
-                            onClick={() => console.log("clicked attach files")}
-                            style={{ fontSize: "50px", color: "green" }}
-                          ></CloudUploadIcon>
-                        </Tooltip>
-                      </Grid>
+                      {values.employee.marital_status === "SEPERATE" ? (
+                        <WOTFileUpload
+                          type="seperate"
+                          action={this.uploadHandler}
+                        />
+                      ) : null}
                     </WOTRadioGroup>
                     <WOTRadioGroup size="2" label={texts.israeliResident}>
                       <WOTRadioButton
@@ -432,30 +399,31 @@ class Form101 extends Component {
                         name="employee.hmo_member"
                         value="false"
                       />
-                      <WOTRadioGroup label={texts.healthFundCashierName}>
-                        <WOTRadioButton
-                          label={texts.healthFundCashierGeneral}
-                          name="employee.health_fund"
-                          value="GENERAL"
-                        />
-                        <WOTRadioButton
-                          label={texts.healthFundCashierMaccabi}
-                          name="employee.health_fund"
-                          value="MACCABI"
-                        />
-                        <WOTRadioButton
-                          label={texts.healthFundCashierUnited}
-                          name="employee.health_fund"
-                          value="UNITED"
-                        />
-                        <WOTRadioButton
-                          label={texts.healthFundCashierNational}
-                          name="employee.health_fund"
-                          value="NATIONAL"
-                        />
-                      </WOTRadioGroup>
+                      {values.employee.hmo_member === "true" ? (
+                        <WOTRadioGroup label={texts.healthFundCashierName}>
+                          <WOTRadioButton
+                            label={texts.healthFundCashierGeneral}
+                            name="employee.health_fund"
+                            value="GENERAL"
+                          />
+                          <WOTRadioButton
+                            label={texts.healthFundCashierMaccabi}
+                            name="employee.health_fund"
+                            value="MACCABI"
+                          />
+                          <WOTRadioButton
+                            label={texts.healthFundCashierUnited}
+                            name="employee.health_fund"
+                            value="UNITED"
+                          />
+                          <WOTRadioButton
+                            label={texts.healthFundCashierNational}
+                            name="employee.health_fund"
+                            value="NATIONAL"
+                          />
+                        </WOTRadioGroup>
+                      ) : null}
                     </WOTRadioGroup>
-                    <WOTMessage title={texts.incomeAnotherSalaryFullCaution} />
                   </WOTSection>
                   <WOTSection title={texts.sectionChildDetails}>
                     <FieldArray name="children">
@@ -517,45 +485,56 @@ class Form101 extends Component {
                         {texts.employerIncomeAccept}
                       </FormLabel>
                     </Grid>
-                    <WOTRadioButton
+                    <WOTCheckBox
                       size="4"
                       label={texts.monthlyIncome}
-                      name="employee.monthly_income"
-                      value="true"
+                      name="employee.current_employer_income.monthly_income"
+                      onClick={this.incrementIncomeCounter}
                     />
-                    <WOTRadioButton
+                    <WOTCheckBox
                       size="4"
                       label={texts.additionalIncome}
-                      name="employee.additional_income"
-                      value="true"
+                      name="employee.current_employer_income.additional_income"
+                      onClick={this.incrementIncomeCounter}
                     />
-                    <WOTRadioButton
+                    <WOTCheckBox
                       size="4"
                       label={texts.partialIncome}
-                      name="employee.partialIncome"
-                      value="true"
+                      name="employee.current_employer_income.partial_income"
+                      onClick={this.incrementIncomeCounter}
                     />
-                    <WOTRadioButton
+                    <WOTCheckBox
                       size="4"
                       label={texts.dailyIncome}
-                      name="employee.dailyIncome"
-                      value="true"
+                      name="employee.current_employer_income.daily_income"
+                      onClick={this.incrementIncomeCounter}
                     />
-                    <WOTRadioButton
+                    <WOTCheckBox
                       size="4"
                       label={texts.allowance}
-                      name="employee.allowance"
-                      value="true"
+                      name="employee.current_employer_income.allowance"
                     />
-                    <WOTRadioButton
+                    <WOTCheckBox
                       size="4"
                       label={texts.scholarship}
-                      name="employee.scholarship"
-                      value="true"
+                      name="employee.current_employer_income.scholarship"
                     />
+                    {this.differentIncomeCounter > 1 ? (
+                      <WOTMessage
+                        type="warning"
+                        title={texts.incomeValidation}
+                      />
+                    ) : null}
+                    {values.employee.current_employer_income
+                      .additional_income ? (
+                      <WOTMessage
+                        type="error"
+                        title={texts.incomeAnotherSalaryFullCaution}
+                      />
+                    ) : null}
                     <WOTDate
                       size="12"
-                      name="employee.start_date"
+                      name="employee.current_employer_income.start_date"
                       label={texts.incomeTaxYearDateCommencement}
                     />
                   </WOTSection>
@@ -915,7 +894,14 @@ class Form101 extends Component {
                       value={this.signature.toDataURL("image/png")}
                     />
                   ) : null}
-                  <pre>{JSON.stringify(values)}</pre>
+                  <span
+                    style={{
+                      display: "block",
+                      wordWrap: "break-word"
+                    }}
+                  >
+                    {JSON.stringify(values)}
+                  </span>
                   <pre>
                     {values.employee && values.employee.birth_date
                       ? JSON.stringify(values.employee.birth_date)

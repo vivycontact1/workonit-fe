@@ -1,0 +1,111 @@
+{
+  "employer": {
+    "name": "",
+    "address": "",
+    "phone": "",
+    "deduction_file_number": ""
+  },
+  "employee": {
+    "first_name": "",
+    "name": "",
+    "id": {
+      "number": "",
+      "attachment": {
+        "file_name": "",
+        "signed_object": ""
+      }
+    },
+    "birth_date": "",
+    "immigration_date": "",
+    "address": {
+      "city": "",
+      "street": "",
+      "house_number": "",
+      "zip_code": ""
+    },
+    "phone": "",
+    "mobile": "",
+    "email": "",
+    "gender": "",
+    "marital_status": "",
+    "israeli_resident": "",
+    "kibbutz_member": "",
+    "health_fund": "",
+    "children": [
+      {
+        "name": "",
+        "id_number": "",
+        "birth_date": "",
+        "custody": false,
+        "allowance": false
+      }
+    ],
+    "current_employer_income": {
+      "monthly_income": false,
+      "additional_income": false,
+      "partial_income": false,
+      "daily_income": false,
+      "allowance": false,
+      "scholarship": false,
+      "start_date": ""
+    },
+    "additional_income": {
+      "monthly_income": false,
+      "additional_income": false,
+      "partial_income": false,
+      "daily_income": false,
+      "allowance": false,
+      "scholarship": false,
+      "additional_income_source": "",
+      "utilize_additional_credits": false,
+      "advanced_study_fund_allowance": false,
+      "insurances_allowance": false
+    },
+    "spouse": {
+      "first_name": "",
+      "name": "",
+      "id_number": "",
+      "birth_date": "",
+      "immigration_date": null,
+      "income_type": ""
+    },
+    "exemption": {
+      "reasons": "",
+      "settlement_since": "",
+      "settlement": "",
+      "immigrant_or_returning_resident": false,
+      "immigrant_or_returning_resident_since": "",
+      "immigrant_or_returning_resident_no_income_until": "",
+      "start_service": "",
+      "end_service": "",
+      "attachments": [
+        {
+          "type": "",
+          "file_name": "",
+          "signed_object": ""
+        }
+      ]
+    },
+    "tax_coordination": {
+      "reason": "",
+      "attachment": {
+        "file_name": "",
+        "signed_object": ""
+      }
+    },
+    "additional_employers": [
+      {
+        "name": "",
+        "address": "",
+        "deduction_file_number": "",
+        "income_type": "",
+        "total_monthly_salary": "",
+        "deducted_tax": "",
+        "attachment": {
+          "file_name": "",
+          "signed_object": ""
+        }
+      }
+    ]
+  }
+}

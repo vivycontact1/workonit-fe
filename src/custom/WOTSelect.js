@@ -6,6 +6,8 @@ import { MenuItem, Grid } from "@material-ui/core";
 import sizes from "./../utils/sizes.json";
 import { Select } from "final-form-material-ui";
 
+const required = value => (value ? undefined : "Required");
+
 class WOTSelect extends Component {
   constructor(props) {
     super(props);
@@ -54,6 +56,8 @@ class WOTSelect extends Component {
           formControlProps={{ fullWidth: true }}
           variant={this.variant}
           style={{ marginRight: -5, marginLeft: 5 }}
+          required={this.props.required}
+          validate={this.props.required ? required : false}
         >
           {items}}
         </Field>

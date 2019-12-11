@@ -1,7 +1,5 @@
 import React from "react";
-import { Field } from "react-final-form";
-import { FormControlLabel, Grid, Typography } from "@material-ui/core";
-import { Radio } from "final-form-material-ui";
+import { Grid } from "@material-ui/core";
 import sizes from "./../utils/sizes.json";
 
 export default function WOTGrid(props) {

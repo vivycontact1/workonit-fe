@@ -1,8 +1,14 @@
 import axios from "axios";
 import { Component } from "react";
 class Service extends Component {
-  constructor() {
-    super();
+  getFileClient() {
+    if (!this.serviceInstance) {
+      this.serviceInstance = axios.create({
+        baseURL: "http://localhost:8080/",
+        timeout: 30000
+      });
+    }
+    return this.serviceInstance;
   }
 
   getRestClient() {

@@ -37,3 +37,13 @@ export const classes = makeStyles(theme => ({
     flexGrow: 1
   }
 }));
+const mailformat = `[a-z0-9._%+-]+@[a-z0-9.-]+.[a-z]{2,3}$`;
+export const required = value => (value ? undefined : "Required");
+export const validateEmail = value =>
+  value
+    ? value.match(mailformat)
+      ? undefined
+      : "You have entered an invalid email address"
+    : "Required";
+export const baseServerURL = "https://forms.workonit.app/";
+export const baseFileServerURL = "";

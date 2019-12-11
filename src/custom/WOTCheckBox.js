@@ -23,6 +23,7 @@ export default function WOTCheckBox(props) {
             name={props.name}
             component={Checkbox}
             type="checkbox"
+            onClick={props.onClick ? props.onClick : null}
           />
         }
       />

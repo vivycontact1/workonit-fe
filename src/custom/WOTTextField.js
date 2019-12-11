@@ -3,6 +3,7 @@ import { Grid, Typography } from "@material-ui/core";
 import { Field } from "react-final-form";
 import { TextField } from "final-form-material-ui";
 import sizes from "./../utils/sizes.json";
+import { required } from "./../utils/Constants.js";
 
 export default class WOTTextFeild extends Component {
   constructor(props) {
@@ -10,6 +11,11 @@ export default class WOTTextFeild extends Component {
     this.variant = props.variant == null ? "outlined" : props.variant;
     this.size = props.size == null ? "12" : props.size;
     this.disabled = props.disabled ? true : false;
+    this.validate = this.props.validator
+      ? this.props.validator
+      : this.props.required
+      ? required
+      : false;
   }
 
   render() {
@@ -25,15 +31,15 @@ export default class WOTTextFeild extends Component {
         <Field
           style={{ padding: 5 }}
           fullWidth
-          required
+          required={this.props.required}
           name={this.props.name}
           component={TextField}
           inputProps={{ formControl: true }}
           type="text"
-          validate={this.props.validate}
           label={this.props.label}
           disabled={this.disabled}
           variant={this.variant}
+          validate={this.validate}
         />
         {this.props.note ? (
           <Typography

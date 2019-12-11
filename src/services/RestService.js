@@ -1,24 +1,20 @@
 import service from "./Service.js";
 import { Component } from "react";
 
-class HttpService extends Component {
-  uploadFileToServer(data) {
+class RestService extends Component {
+  post(data) {
     //returns Promise object
     return service.getRestClient().post("/upload", data);
   }
 
-  deleteFile(fileName) {
+  delete(fileName) {
     //returns Promise object
     return service.getRestClient().delete("/delete/" + fileName);
   }
 
-  post(data) {
-    return service.getRestClient().post("/form", data);
-  }
-
-  get() {
-    return service.getRestClient.get("");
+  get(url) {
+    return service.getRestClient().get(url);
   }
 }
 
-export default HttpService;
+export default RestService;

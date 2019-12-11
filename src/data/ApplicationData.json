@@ -26,11 +26,5 @@
       "value": "Street 2",
       "label": "Street 2"
     }
-  ],
-  "employer": {
-    "name": "employer's name from server",
-    "address": "employer's address",
-    "phone_number": "employer's phone number",
-    "deduction_file_number": "ded file number"
-  }
+  ]
 }

@@ -9,8 +9,11 @@ import { Grid, Typography } from "@material-ui/core";
 import sizes from "./../utils/sizes.json";
 
 export default function WOTDate(props) {
+  const requiredStr = value => (value ? undefined : "Required");
   var variant = props.variant == null ? "outlined" : props.variant;
   var size = props.size == null ? "12" : props.size;
+  var required = props.required ? true : false;
+
   return (
     <Grid
       item
@@ -25,11 +28,13 @@ export default function WOTDate(props) {
         <Field
           style={{ paddingLeft: 20, marginRight: 10 }}
           name={props.name}
+          required={required}
           component={WOTDatePicker}
           fullWidth
           margin="normal"
           label={props.label}
           variant={variant}
+          validate={required ? requiredStr : false}
         />
       </MuiPickersUtilsProvider>
       {props.note ? (
