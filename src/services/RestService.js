@@ -1,19 +1,20 @@
 import service from "./Service.js";
+import axios from "axios";
 import { Component } from "react";
 
 class RestService extends Component {
-  post(data) {
-    //returns Promise object
-    return service.getRestClient().post("/upload", data);
+  post(url, data, headers) {
+    debugger;
+    return axios.post(url, data, headers);
   }
 
-  delete(fileName) {
+  delete(url, fileName, headers) {
     //returns Promise object
-    return service.getRestClient().delete("/delete/" + fileName);
+    return axios.delete(url + fileName, headers);
   }
 
-  get(url) {
-    return service.getRestClient().get(url);
+  get(url, headers) {
+    return axios.get(url, headers);
   }
 }
 

@@ -45,5 +45,14 @@ export const validateEmail = value =>
       ? undefined
       : "You have entered an invalid email address"
     : "Required";
-export const baseServerURL = "https://forms.workonit.app/";
-export const baseFileServerURL = "";
+
+export const baseUrl = "https://forms.workonit.app";
+
+export const contentTypes = {
+  json: "application/json",
+  pdf: "application/pdf",
+  form: "multipart/form-data",
+  png: "image/x-png",
+  jpeg: "image/jpeg,",
+  gif: "image/gif"
+};

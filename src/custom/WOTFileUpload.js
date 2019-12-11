@@ -9,77 +9,114 @@ import {
 import CloudUploadIcon from "@material-ui/icons/CloudUpload";
 import DeleteIcon from "@material-ui/icons/Delete";
 import WOTMessage from "./WOTMessage";
-import FileService from "../services/FileService.js";
 import RestService from "../services/RestService.js";
+import { contentTypes, baseUrl } from "./../utils/Constants.js";
 
 class WOTFileUpload extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      uploadDisabled: false,
-      fileName: null,
-      fileType: null,
-      signedObject: null,
-      fileSize: null
+      uploading: false,
+      displayName: null,
+      error: null,
+      fileObj: {
+        name: null,
+        type: null,
+        size: null,
+        signedObject: null
+      }
     };
-    this.fileService = new FileService();
     this.restService = new RestService();
   }
-  handleUploadFile = event => {
-    /*get the token from backend */
-    this.setState({
-      signedObject: "thisissignedObject"
-    });
-    this.restService
-      .get("")
-      .then(response => {})
+
+  handleUploadFile = async event => {
+    if (this.state.uploading) {
+      return;
+    }
+
+    let file = event.target.files[0];
+    let displayName = file.name;
+    let s3url = null;
+    let formValues = null;
+
+    if (displayName.length > 15) {
+      displayName =
+        displayName.substring(0, 10) + "..." + displayName.split(".").pop();
+    }
+
+    this.setState({ displayName: displayName, uploading: true });
+
+    /*get the info to upload from backend to call s3*/
+    await this.restService
+      .post(
+        baseUrl + "/signed-s3-upload/",
+        {
+          file_name: file.name,
+          size: file.size,
+          content_type: contentTypes.pdf
+        },
+        {
+          headers: { "Content-Type": contentTypes.json }
+        }
+      )
+      .then(response => {
+        debugger;
+        console.log(response);
+        s3url = response.data.url;
+        formValues = response.data.fields;
+        debugger;
+        this.setState({
+          fileObj: {
+            name: formValues.key,
+            type: file.type,
+            size: file.size,
+            signedObject: response.data.signed_object
+          }
+        });
+      })
       .catch(function(error) {
+        this.setState({ displayName: null, uploading: false });
+        debugger;
         console.log(error);
+
         if (error.response) {
-          //HTTP error happened
           console.log("Error Calling backend: ", error.response.status);
         } else {
-          //some other error happened
           console.log("Upload error. HTTP error/status code=", error.message);
         }
       });
-    //end
+
+    /*upload to s3*/
     const data = new FormData();
-    let file = event.target.files[0];
-    console.log("Uploading file", file);
+    debugger;
+    for (var key in formValues) {
+      data.append(key, formValues[key]);
+    }
+    debugger;
     data.append("file", file);
-    //data.append("name", fieldName);
     if (file.size > 5000000) {
       console.log("file is too big");
       return;
     }
-    data.append("description", "this is a file upload");
-    if (this.state.uploadDisabled) {
-      return;
-    }
-    this.setState({ uploadDisabled: true });
-    this.fileService
-      .upload(data)
+
+    await this.restService
+      .post(s3url, data, {
+        headers: { "Content-Type": contentTypes.pdf }
+      })
       .then(response => {
+        console.log(response);
+        debugger;
         setTimeout(() => {
           this.setState({
-            uploadDisabled: false,
-            fileName: file.name,
-            fileType: file.type,
-            fileSize: file.size
+            uploading: false
           });
         }, 2000);
         console.log("File " + file.name + " is uploaded");
-        this.props.action(
-          this.props.type,
-          file.type,
-          file.name,
-          this.state.signedObject,
-          file.size
-        );
+        this.props.action(this.props.type, this.state.fileObj);
       })
       .catch(function(error) {
         console.log(error);
+
         if (error.response) {
           //HTTP error happened
           console.log(
@@ -91,17 +128,20 @@ class WOTFileUpload extends Component {
           console.log("Upload error. HTTP error/status code=", error.message);
         }
       });
+    //*/
   };
 
   handleFileCancel = event => {
-    console.log("in component cancel");
     setTimeout(3000);
-    this.fileService
-      .delete(this.state.fileName)
+    this.restService
+      .delete("http://localhost:8080/delete/" + this.state.fileName)
       .then(response => {
         console.log("File " + this.state.fileName + " is deleted");
-        this.setState({ uploadDisabled: false });
-        this.setState({ fileName: null, fileType: null });
+        this.setState({
+          uploading: false,
+          displayName: null,
+          fileObj: { name: null, type: null, size: null, signedObject: null }
+        });
       })
       .catch(function(error) {
         console.log(error);
@@ -116,7 +156,7 @@ class WOTFileUpload extends Component {
           console.log("Upload error. HTTP error/status code=", error.message);
         }
       });
-    this.props.action(this.state.fileName);
+    this.props.action(this.props.id, this.state.fileObj);
   };
 
   render() {
@@ -140,11 +180,11 @@ class WOTFileUpload extends Component {
             <input
               type="file"
               style={{ display: "none" }}
-              accept="image/x-png,image/gif,image/jpeg,application/pdf"
+              accept={contentTypes.pdf}
             />
           </Button>
         </Grid>
-        {this.state.uploadDisabled ? (
+        {this.state.uploading ? (
           <Grid
             item
             xs={10}
@@ -155,10 +195,11 @@ class WOTFileUpload extends Component {
             <LinearProgress variant="query" />
           </Grid>
         ) : null}
-        {this.state.fileName && !this.state.uploadDisabled ? (
+
+        {this.state.displayName && !this.state.uploading ? (
           <Grid container>
             <Grid item xs={10}>
-              <WOTMessage type="file" title={this.state.fileName} />
+              <WOTMessage type="file" title={this.state.displayName} />
             </Grid>
             <Grid item xs={2}>
               <IconButton

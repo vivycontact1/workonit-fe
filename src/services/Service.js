@@ -14,7 +14,7 @@ class Service extends Component {
   getRestClient() {
     if (!this.serviceInstance) {
       this.serviceInstance = axios.create({
-        baseURL: "http://localhost:8080/", //decouple between s3 and backend url
+        baseURL: "http://localhost:8080/",
         timeout: 30000,
         headers: {
           "Content-Type": "application/json"

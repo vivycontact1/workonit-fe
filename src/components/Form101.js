@@ -31,32 +31,21 @@ import WOTTitle from "../custom/WOTTitle.js";
 import WOTRadioGroup from "../custom/WOTRadioGroup.js";
 import WOTCheckBox from "../custom/WOTCheckBox.js";
 import WOTBoxWrapper from "../custom/WOTBoxWrapper.js";
-import FileService from "../services/FileService.js";
 import WOTMessage from "../custom/WOTMessage.js";
 import WOTGrid from "../custom/WOTGrid.js";
 import WOTFileUpload from "../custom/WOTFileUpload.js";
 import { validateEmail } from "./../utils/Constants.js";
 import RestService from "../services/RestService.js";
 
+const uuid = window.location.pathname.split("form101/").pop();
+
 class Form101 extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      idAttachment: {
-        type: null,
-        fileName: null,
-        signedObject: null,
-        fileSize: null
-      },
-      seperateAttachment: {
-        type: null,
-        fileName: null,
-        signedObject: null,
-        fileSize: null
-      },
+      fileAttachments: { id: null, seperate: null },
       employer: null
     };
-    this.FileService = new FileService();
     this.restService = new RestService();
     this.signature = {};
     /*file upload usage*/
@@ -71,11 +60,11 @@ class Form101 extends Component {
   }
 
   getEmployerData = async () => {
-    let uuid = window.location.pathname.split("/").pop();
     console.log(uuid);
 
     if (!uuid) {
       console.log("Not a valid Employer Link");
+      return;
     }
 
     await this.restService
@@ -103,17 +92,10 @@ class Form101 extends Component {
       : --this.differentIncomeCounter;
   };
 
-  uploadHandler(attachmentType, fileType, fileName, signedObject, size) {
-    console.log(
-      "in form" + attachmentType + fileType + fileName + signedObject + size
-    );
+  uploadHandler(attachmentType, fileObject) {
+
     this.setState({
-      [attachmentType + "Attachment"]: {
-        type: fileType,
-        file_name: fileName,
-        signed_object: signedObject,
-        size: size
-      }
+      attachmentType: fileObject
     });
   }
 
@@ -262,7 +244,11 @@ class Form101 extends Component {
                       required
                     />
                     <WOTGrid size="6">
-                      <WOTFileUpload type="id" action={this.uploadHandler} />
+                      <WOTFileUpload
+                        uuid={uuid}
+                        type="id"
+                        action={this.uploadHandler}
+                      />
                     </WOTGrid>
                     <WOTDate
                       size="6"
@@ -359,6 +345,7 @@ class Form101 extends Component {
                       />
                       {values.employee.marital_status === "SEPERATE" ? (
                         <WOTFileUpload
+                          uuid={uuid}
                           type="seperate"
                           action={this.uploadHandler}
                         />
@@ -894,19 +881,15 @@ class Form101 extends Component {
                       value={this.signature.toDataURL("image/png")}
                     />
                   ) : null}
+                  <pre>"Employer :"{JSON.stringify(values.employer)}</pre>
                   <span
                     style={{
                       display: "block",
                       wordWrap: "break-word"
                     }}
                   >
-                    {JSON.stringify(values)}
+                    "Employee :"{JSON.stringify(values.employee)}
                   </span>
-                  <pre>
-                    {values.employee && values.employee.birth_date
-                      ? JSON.stringify(values.employee.birth_date)
-                      : null}
-                  </pre>
                 </form>
               )}
             />
