@@ -4,7 +4,6 @@ import { Component } from "react";
 
 class RestService extends Component {
   post(url, data, headers) {
-    debugger;
     return axios.post(url, data, headers);
   }
 

@@ -60,11 +60,10 @@ class WOTFileUpload extends Component {
         }
       )
       .then(response => {
-        debugger;
         console.log(response);
         s3url = response.data.url;
         formValues = response.data.fields;
-        debugger;
+
         this.setState({
           fileObj: {
             name: formValues.key,
@@ -76,7 +75,7 @@ class WOTFileUpload extends Component {
       })
       .catch(function(error) {
         this.setState({ displayName: null, uploading: false });
-        debugger;
+
         console.log(error);
 
         if (error.response) {
@@ -88,11 +87,11 @@ class WOTFileUpload extends Component {
 
     /*upload to s3*/
     const data = new FormData();
-    debugger;
+
     for (var key in formValues) {
       data.append(key, formValues[key]);
     }
-    debugger;
+
     data.append("file", file);
     if (file.size > 5000000) {
       console.log("file is too big");
@@ -105,7 +104,7 @@ class WOTFileUpload extends Component {
       })
       .then(response => {
         console.log(response);
-        debugger;
+
         setTimeout(() => {
           this.setState({
             uploading: false
