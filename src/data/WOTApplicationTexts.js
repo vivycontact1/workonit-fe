@@ -1,8 +1,7 @@
 export const texts = {
   //Form
   fieldMandatoryMsg: "יש למלא שדה זה.",
-  mainHeader: "Please fill the form",
-  sectionHeader: "This header section's data goes here!",
+  mainHeader: "כרטיס עובד (טופס 101) לשנת המס",
   taxYear: "שנת המס",
   //Section 1
   sectionEmployerDetails: "א. פרטי המעביד",
@@ -21,7 +20,7 @@ export const texts = {
   employeePhotoIDUpload: "צילום תעודת זהות וספח",
   attachFiles: "צרף קבצים...",
   birthDate: "תאריך לידה",
-  immigrationDate: "תאריך לידה",
+  immigrationDate: "תאריך עליה",
   city: "ישוב",
   street: "רחוב",
   houseNumber: "מספר בית",
@@ -64,7 +63,7 @@ export const texts = {
   healthFundCashierUnited: "מאוחדת",
   healthFundCashierNational: "לאומית",
   //Section 3 - nested inside employee
-  sectionChildDetails: "ג. פרטים על ילדי שבשנת המס טרם מלאו להם 19 שנה",
+  sectionChildDetails: "ג. פרטים על ילדיי שבשנת המס טרם מלאו להם 19 שנה",
   addChild: "הוסף ילד",
   child: "ילד",
   //name
@@ -73,7 +72,7 @@ export const texts = {
   custodyCheckBox: "תאריך לידה",
   allowanceCheckBox: "אני מקבל/ת בגינו/ה קצבת ילדים מביטוח לאומי",
   //Section 4 - nested inside employee
-  sectionEmployerIncome: "ד. פרטים על הכנסותי ממעביד זה",
+  sectionEmployerIncome: "ד. פרטים על הכנסותיי ממעביד זה",
   //checkboxes
   employerIncomeAccept: "אני מקבל/ת",
   monthlyIncome: "משכורת חודש",
@@ -146,8 +145,9 @@ export const texts = {
   sectionChangesDuringYear: "ז. שינויים במהלך השנה",
   //always below msg is shown
   sectionChangesDuringYearMsg: `חלק זה, המופיע בטופס 101 המודפס, אינו רלוונטי מכיוון שמדובר בטופס ממוחשב.
- על כל שינוי שיחול בפרטים שמילאת בטופס, יש להודיע למעביד עד שבוע ימים מתאריך השינוי, ע"י מילוי טופס חדש במערכת זו או בכל אמצעי שהמעביד מאפשר. ',
-  sectionTaxExemption: "ח. אני מבקש/ת פטור או זיכוי ממס מהסיבות הבאות`,
+ על כל שינוי שיחול בפרטים שמילאת בטופס, יש להודיע למעביד עד שבוע ימים מתאריך השינוי, ע"י מילוי טופס חדש במערכת זו או בכל אמצעי שהמעביד מאפשר.`,
+
+  sectionTaxExemption: "ח. אני מבקש/ת פטור או זיכוי ממס מהסיבות הבאות",
   residentOfIsraelExemption: "1. אני תושב/ת ישראל",
   permanentBlindExemption: "2. אני נכה 100% / עיוור/ת לצמיתות",
   //If permanentBlind is selected, below messages are shown

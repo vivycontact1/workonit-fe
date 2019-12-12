@@ -158,9 +158,6 @@ class Form101 extends Component {
             style={{ padding: 16, margin: "auto", maxWidth: 1108 }}
           >
             <CssBaseline />
-            <Typography variant="h4" align="center" component="h1" gutterBottom>
-              Form 101
-            </Typography>
 
             <Form
               onSubmit={this.onSubmit}
@@ -288,13 +285,12 @@ class Form101 extends Component {
                     <WOTTextFeild
                       size="6"
                       name="employee.phone"
-                      label={texts.houseNumber}
+                      label={texts.phone}
                     />
                     <WOTTextFeild
                       size="6"
                       name="employee.mobile"
-                      label={texts.zipCode}
-                      note={texts.zipCodeNote}
+                      label={texts.mobile}
                     />
                     <WOTTextFeild
                       size="12"
@@ -598,7 +594,7 @@ class Form101 extends Component {
                     <WOTTextFeild
                       size="12"
                       name="employee.additional_income.additional_income_source"
-                      label={texts.idNumber}
+                      label={texts.additionalIncomeFromOtherSourceDetails}
                     />
                     <WOTRadioGroup label={texts.credits}>
                       <WOTRadioButton
