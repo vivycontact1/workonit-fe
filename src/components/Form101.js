@@ -34,7 +34,7 @@ import WOTBoxWrapper from "../custom/WOTBoxWrapper.js";
 import WOTMessage from "../custom/WOTMessage.js";
 import WOTGrid from "../custom/WOTGrid.js";
 import WOTFileUpload from "../custom/WOTFileUpload.js";
-import { validateEmail } from "./../utils/Constants.js";
+import { validateEmail } from "../utils/Constants.js";
 import RestService from "../services/RestService.js";
 
 const uuid = window.location.pathname.split("form101/").pop();
@@ -62,7 +62,7 @@ class Form101 extends Component {
   getEmployerData = async () => {
     console.log(uuid);
 
-    if (!uuid) {
+    if (!uuid || uuid.includes("form101")) {
       console.log("Not a valid Employer Link");
       return;
     }
@@ -93,7 +93,6 @@ class Form101 extends Component {
   };
 
   uploadHandler(attachmentType, fileObject) {
-
     this.setState({
       attachmentType: fileObject
     });
@@ -169,7 +168,6 @@ class Form101 extends Component {
                 ...arrayMutators
               }}
               initialValues={{
-                year: "2019",
                 employer: this.state.employer,
                 employee: initialValues.employee
               }}
@@ -343,7 +341,8 @@ class Form101 extends Component {
                         name="employee.marital_status"
                         value="SEPERATE"
                       />
-                      {values.employee.marital_status === "SEPERATE" ? (
+                      {values.employee &&
+                      values.employee.marital_status === "SEPERATE" ? (
                         <WOTFileUpload
                           uuid={uuid}
                           type="seperate"
@@ -386,7 +385,8 @@ class Form101 extends Component {
                         name="employee.hmo_member"
                         value="false"
                       />
-                      {values.employee.hmo_member === "true" ? (
+                      {values.employee &&
+                      values.employee.hmo_member === "true" ? (
                         <WOTRadioGroup label={texts.healthFundCashierName}>
                           <WOTRadioButton
                             label={texts.healthFundCashierGeneral}
@@ -427,31 +427,43 @@ class Form101 extends Component {
                             </Grid>
                             <WOTTextFeild
                               size="4"
-                              name={`${name}.name`}
+                              name={`employee.${name}.name`}
                               label={texts.name}
                             />
                             <WOTTextFeild
                               size="4"
-                              name={`${name}.idNumber`}
+                              name={`employee.${name}.idNumber`}
                               label={texts.idNumber}
                             />
                             <WOTDate
                               size="4"
-                              name={`${name}.birth_date`}
+                              name={`employee.${name}.birth_date`}
                               label={texts.birthDate}
                             />
-                            <WOTRadioButton
-                              size="6"
+                            <WOTCheckBox
+                              size="2"
                               label={texts.custodyCheckBox}
-                              name={`${name}.custody`}
+                              name={`employee.${name}.custody`}
                               value="true"
+                              onClick={() => {
+                                if (
+                                  values.employee.children &&
+                                  !values.employee.children[index].custody
+                                )
+                                  values.employee.children[
+                                    index
+                                  ].allowance = false;
+                              }}
                             />
-                            <WOTRadioButton
-                              size="6"
-                              label={texts.allowanceCheckBox}
-                              name={`${name}.allowance`}
-                              value="true"
-                            />
+                            {values.employee.children &&
+                            values.employee.children[index].custody ? (
+                              <WOTCheckBox
+                                size="4"
+                                label={texts.allowanceCheckBox}
+                                name={`employee.${name}.allowance`}
+                                value="true"
+                              />
+                            ) : null}
                           </Grid>
                         ))
                       }
@@ -512,7 +524,8 @@ class Form101 extends Component {
                         title={texts.incomeValidation}
                       />
                     ) : null}
-                    {values.employee.current_employer_income
+                    {values.employee &&
+                    values.employee.current_employer_income
                       .additional_income ? (
                       <WOTMessage
                         type="error"
@@ -526,20 +539,22 @@ class Form101 extends Component {
                     />
                   </WOTSection>
                   <WOTSection title={texts.sectionOtherIncomeDetails}>
-                    <WOTRadioGroup label={texts.haveOtherIncomeQn}>
-                      <WOTRadioButton
-                        size="12"
-                        label={texts.noOtherIncome}
-                        name="employee.is_additional_income"
-                        value="false"
-                      />
-                      <WOTRadioButton
-                        size="12"
-                        label={texts.additionalIncomeAsBelow}
-                        name="employee.is_additional_income"
-                        value="true"
-                      />
-                    </WOTRadioGroup>
+                    <Grid container alignItems>
+                      <WOTRadioGroup label={texts.haveOtherIncomeQn}>
+                        <WOTRadioButton
+                          size="6"
+                          label={texts.noOtherIncome}
+                          name="employee.is_additional_income"
+                          value="false"
+                        />
+                        <WOTRadioButton
+                          size="6"
+                          label={texts.additionalIncomeAsBelow}
+                          name="employee.is_additional_income"
+                          value="true"
+                        />
+                      </WOTRadioGroup>
+                    </Grid>
                     <WOTGrid item size="12">
                       <FormLabel component="legend">
                         {texts.additionalIncomeBreakDown}
@@ -888,8 +903,9 @@ class Form101 extends Component {
                       wordWrap: "break-word"
                     }}
                   >
-                    "Employee :"{JSON.stringify(values.employee)}
+                    "Employee :"{JSON.stringify(values)}
                   </span>
+                  <pre>{JSON.stringify(values.employee.children)}</pre>
                 </form>
               )}
             />

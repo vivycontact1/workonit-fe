@@ -31,15 +31,6 @@
     "israeli_resident": "",
     "kibbutz_member": "",
     "health_fund": "",
-    "children": [
-      {
-        "name": "",
-        "id_number": "",
-        "birth_date": "",
-        "custody": false,
-        "allowance": false
-      }
-    ],
     "current_employer_income": {
       "monthly_income": false,
       "additional_income": false,
