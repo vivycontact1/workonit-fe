@@ -852,7 +852,7 @@ class Form101 extends Component {
                           variant="contained"
                           onClick={this.clear}
                         >
-                          Clear
+                          {texts.clearSignature}
                         </Button>
                       </Grid>
                     </WOTBoxWrapper>

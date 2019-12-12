@@ -278,5 +278,6 @@ export const texts = {
   hasAssessmentOfficerApproval: "פקיד השומה אישר תיאום לפי אישור מצורף.",
   assessmentOfficerApproval: 'אישור תיאום מס ע"י פקיד שומה',
   //attachFiles goes here
-  sectionDisclaimer: "י. הצהרה"
+  sectionDisclaimer: "י. הצהרה",
+  clearSignature: "נקה",
 };
