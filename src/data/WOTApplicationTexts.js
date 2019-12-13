@@ -59,7 +59,7 @@ export const texts = {
   //radio
   healthFundCashierName: "שם הקופה",
   healthFundCashierGeneral: "כללית",
-  healthFundCashierMaccabi: "כללית",
+  healthFundCashierMaccabi: "מכבי",
   healthFundCashierUnited: "מאוחדת",
   healthFundCashierNational: "לאומית",
   //Section 3 - nested inside employee
@@ -148,6 +148,8 @@ export const texts = {
  על כל שינוי שיחול בפרטים שמילאת בטופס, יש להודיע למעביד עד שבוע ימים מתאריך השינוי, ע"י מילוי טופס חדש במערכת זו או בכל אמצעי שהמעביד מאפשר.`,
 
   sectionTaxExemption: "ח. אני מבקש/ת פטור או זיכוי ממס מהסיבות הבאות",
+  sectionTaxExemptionNotApplicableMsg:
+    " לא ניתן לבקש פטור או זיכוי ממס משום שסימנת בפרק ה' שהינך מקבל/ת נקודות זיכוי ומדרגות מס בהכנסה אחרת ועל כן איך זכאי/ת להם כנגד הכנסה זו.",
   residentOfIsraelExemption: "1. אני תושב/ת ישראל",
   permanentBlindExemption: "2. אני נכה 100% / עיוור/ת לצמיתות",
   //If permanentBlind is selected, below messages are shown
@@ -280,4 +282,5 @@ export const texts = {
   //attachFiles goes here
   sectionDisclaimer: "י. הצהרה",
   clearSignature: "נקה",
+  onlyMarriedMsg: "חלק זה רלוונטי רק אם הינך נשוי/אה"
 };

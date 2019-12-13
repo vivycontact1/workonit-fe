@@ -62,7 +62,7 @@
       "income_type": ""
     },
     "exemption": {
-      "reasons": "",
+      "reasons": {},
       "settlement_since": "",
       "settlement": "",
       "immigrant_or_returning_resident": false,

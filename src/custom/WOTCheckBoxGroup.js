@@ -1,5 +1,6 @@
 import React from "react";
 import { Grid, FormLabel, FormControl, FormGroup } from "@material-ui/core";
+import sizes from "./../utils/sizes.json";
 
 export default function WOTCheckBoxGroup(props) {
   var size = props.size == null ? "12" : props.size;
