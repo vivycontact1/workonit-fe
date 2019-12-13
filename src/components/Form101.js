@@ -44,7 +44,9 @@ class Form101 extends Component {
     super(props);
     this.state = {
       fileAttachments: { id: null, seperate: null },
-      employer: null
+      employer: null,
+      currentYear: "",
+      additionalYear: ""
     };
     this.restService = new RestService();
     this.signature = {};
@@ -55,13 +57,15 @@ class Form101 extends Component {
     /* for validations */
 
     /* load default backend data */
-    this.getEmployerData();
     this.differentIncomeCounter = 0;
   }
 
-  getEmployerData = async () => {
-    console.log(uuid);
+  componentDidMount() {
+    this.loadEmployerData();
+    this.loadYear();
+  }
 
+  loadEmployerData = async () => {
     if (!uuid || uuid.includes("form101")) {
       console.log("Not a valid Employer Link");
       return;
@@ -94,14 +98,13 @@ class Form101 extends Component {
 
   uploadHandler(attachmentType, fileObject) {
     this.setState({
-      attachmentType: fileObject
+      fileAttachments: { attachmentType: fileObject }
     });
   }
 
   onSubmit = async values => {
     const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
     await sleep(300);
-    //console.log(values);
     window.alert(JSON.stringify(values, 0, 2));
     //set values from file uploads
     values.employee.id.attachment.type = this.state.idAttachment.type;
@@ -148,6 +151,16 @@ class Form101 extends Component {
     //this.setState({ values: { imageData: this.signature.toDataURL() } });
   };
 
+  loadYear() {
+    let d = new Date();
+    this.setState({ currentYear: d.getFullYear() });
+    if (d.getMonth() === 11) {
+      this.setState({ additionalYear: d.getFullYear() + 1 });
+    } else if (d.getMonth() === 0) {
+      this.setState({ additionalYear: d.getFullYear() - 1 });
+    }
+  }
+
   render() {
     return (
       <RTL>
@@ -165,6 +178,7 @@ class Form101 extends Component {
                 ...arrayMutators
               }}
               initialValues={{
+                year: this.state.currentYear.toString(),
                 employer: this.state.employer,
                 employee: initialValues.employee
               }}
@@ -181,12 +195,24 @@ class Form101 extends Component {
               }) => (
                 <form onSubmit={handleSubmit} noValidate>
                   <WOTSection title={texts.mainHeader}>
-                    <WOTTextFeild
-                      size="12"
-                      name="year"
-                      label={texts.year}
-                      disabled
-                    />
+                    <Grid container alignItems="flex-start">
+                      <WOTRadioGroup>
+                        <WOTRadioButton
+                          size="6"
+                          label={this.state.currentYear}
+                          name="year"
+                          value={this.state.currentYear.toString()}
+                        />
+                        {this.state.additionalYear ? (
+                          <WOTRadioButton
+                            size="6"
+                            label={this.state.additionalYear}
+                            name="year"
+                            value={this.state.additionalYear.toString()}
+                          />
+                        ) : null}
+                      </WOTRadioGroup>
+                    </Grid>
                   </WOTSection>
 
                   <WOTSection title={texts.sectionEmployerDetails}>
@@ -535,7 +561,7 @@ class Form101 extends Component {
                     />
                   </WOTSection>
                   <WOTSection title={texts.sectionOtherIncomeDetails}>
-                    <Grid container alignItems>
+                    <Grid container alignItems="flex-start">
                       <WOTRadioGroup label={texts.haveOtherIncomeQn}>
                         <WOTRadioButton
                           size="6"
@@ -892,6 +918,7 @@ class Form101 extends Component {
                       value={this.signature.toDataURL("image/png")}
                     />
                   ) : null}
+                  <pre>{JSON.stringify(values.year)}</pre>
                   <pre>"Employer :"{JSON.stringify(values.employer)}</pre>
                   <span
                     style={{

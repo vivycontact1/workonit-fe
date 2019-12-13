@@ -40,6 +40,7 @@
       "scholarship": false,
       "start_date": ""
     },
+    "is_additional_income": "false",
     "additional_income": {
       "monthly_income": false,
       "additional_income": false,
