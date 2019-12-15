@@ -45,7 +45,6 @@ class Form101 extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      values: [],
       fileAttachments: { id: null, seperate: null },
       employer: null,
       currentYear: "",
@@ -462,42 +461,38 @@ class Form101 extends Component {
                             </Grid>
                             <WOTTextFeild
                               size="4"
-                              name={`employee.${name}.name`}
+                              name={`${name}.name`}
                               label={texts.name}
+                              required
                             />
                             <WOTTextFeild
                               size="4"
-                              name={`employee.${name}.idNumber`}
+                              name={`${name}.idNumber`}
                               label={texts.idNumber}
+                              required
                             />
                             <WOTDate
                               size="4"
-                              name={`employee.${name}.birth_date`}
+                              name={`${name}.birth_date`}
                               label={texts.birthDate}
+                              required
                             />
                             <WOTCheckBox
                               size="2"
                               label={texts.custodyCheckBox}
-                              name={`employee.${name}.custody`}
-                              value="true"
-                              onClick={() => {
-                                if (
-                                  values.employee.children &&
-                                  !values.employee.children[index].custody
-                                )
-                                  values.employee.children[
-                                    index
-                                  ].allowance = false;
-                              }}
+                              name={`${name}.custody`}
                             />
-                            {values.employee.children &&
-                            values.employee.children[index].custody ? (
-                              <WOTCheckBox
-                                size="4"
-                                label={texts.allowanceCheckBox}
-                                name={`employee.${name}.allowance`}
-                                value="true"
-                              />
+
+                            {values.children && values.children[index] ? (
+                              values.children[index].custody ? (
+                                <WOTCheckBox
+                                  size="4"
+                                  label={texts.allowanceCheckBox}
+                                  name={`${name}.allowance`}
+                                />
+                              ) : (
+                                (values.children[index].allowance = false)
+                              )
                             ) : null}
                           </Grid>
                         ))
@@ -982,6 +977,17 @@ class Form101 extends Component {
                         ) : null}
                       </WOTBoxWrapper>
                       <WOTBoxWrapper>
+                        {(values.employee.exemption.reasons.SEPARATED_SINGLE_PARENT =
+                          values.employee.marital_status === "SEPERATE" &&
+                          values.children &&
+                          JSON.stringify(values.children).includes(
+                            '"allowance":true'
+                          )
+                            ? true
+                            : false)
+                          ? null
+                          : null}
+
                         <WOTCheckBox
                           size="12"
                           label={texts.singleParentExemption}

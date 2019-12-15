@@ -69,7 +69,7 @@ export const texts = {
   //name
   //idNumber
   //birth_date
-  custodyCheckBox: "תאריך לידה",
+  custodyCheckBox: "custody label here",
   allowanceCheckBox: "אני מקבל/ת בגינו/ה קצבת ילדים מביטוח לאומי",
   //Section 4 - nested inside employee
   sectionEmployerIncome: "ד. פרטים על הכנסותיי ממעביד זה",
