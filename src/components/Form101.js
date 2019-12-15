@@ -884,7 +884,7 @@ class Form101 extends Component {
                           <Grid container>
                             <WOTRadioGroup size="4" label={texts.gender}>
                               <WOTRadioButton
-                                label={texts.immigrant_new}
+                                label={texts.newImmigrant}
                                 name="employee.exemption.immigrant_or_returning_resident"
                                 value="true"
                               />
