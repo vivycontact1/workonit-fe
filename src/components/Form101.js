@@ -573,14 +573,10 @@ class Form101 extends Component {
                   </WOTSection>
                   <WOTSection title={texts.sectionOtherIncomeDetails}>
                     <Grid container alignItems="flex-start">
-<<<<<<< HEAD
-                      <WOTRadioGroup label={texts.haveOtherIncomeQn}>
-=======
                       <WOTRadioGroup
                         labelStyle={{ paddingBottom: 20 }}
                         label={texts.haveOtherIncomeQn}
                       >
->>>>>>> excemption progress
                         <WOTRadioButton
                           size="12"
                           label={texts.noOtherIncome}
