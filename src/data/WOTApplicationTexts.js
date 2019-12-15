@@ -282,5 +282,13 @@ export const texts = {
   //attachFiles goes here
   sectionDisclaimer: "י. הצהרה",
   clearSignature: "נקה",
-  onlyMarriedMsg: "חלק זה רלוונטי רק אם הינך נשוי/אה"
+  onlyMarriedMsg: "חלק זה רלוונטי רק אם הינך נשוי/אה",
+  //validation messages
+  spouseSalariedValidation: "please check atleast one option below",
+  //exemption extra
+  immigrant_new: "עולה חדש/ה",
+  resident: "תושב/ת חוזר/ת",
+  immigrant_or_returning_resident_since: "מתאריך",
+  immigrant_or_returning_resident_no_income_until_title:
+    "לא הייתה לי הכנסה בישראל מתחילת שנת המס הנוכחית עד תאריך"
 };

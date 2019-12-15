@@ -12,7 +12,6 @@ export default function WOTCheckBoxGroup(props) {
       md={sizes[size].md}
       lg={sizes[size].lg}
       xl={sizes[size].xl}
-      item
       style={{ padding: 5 }}
     >
       <FormControl component="fieldset">

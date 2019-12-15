@@ -49,7 +49,7 @@ class WOTFileUpload extends Component {
     /*get the info to upload from backend to call s3*/
     await this.restService
       .post(
-        baseUrl + "/signed-s3-upload/",
+        baseUrl + "/employer/" + this.props.uuid + "/signed-s3-upload",
         {
           file_name: file.name,
           size: file.size,
@@ -160,7 +160,7 @@ class WOTFileUpload extends Component {
 
   render() {
     return (
-      <Grid container>
+      <Grid container style={this.props.style}>
         <Grid item xs={12}>
           <Button
             disabled={this.state.uploadDisabled}
@@ -169,10 +169,10 @@ class WOTFileUpload extends Component {
           >
             <Tooltip title={"texts.attachFiles"}>
               {this.state.uploadDisabled ? (
-                <CloudUploadIcon style={{ fontSize: "50px" }}></CloudUploadIcon>
+                <CloudUploadIcon style={{ fontSize: "30px" }}></CloudUploadIcon>
               ) : (
                 <CloudUploadIcon
-                  style={{ fontSize: "50px", color: "green" }}
+                  style={{ fontSize: "30px", color: "green" }}
                 ></CloudUploadIcon>
               )}
             </Tooltip>

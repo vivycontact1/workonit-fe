@@ -27,6 +27,7 @@ export default function WOTCheckBox(props) {
             value={props.value}
             disabled={props.disabled}
             checked={props.checked}
+            required={props.required ? true : false}
           />
         }
       />

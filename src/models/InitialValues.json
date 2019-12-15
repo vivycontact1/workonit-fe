@@ -49,7 +49,7 @@
       "allowance": false,
       "scholarship": false,
       "additional_income_source": "",
-      "utilize_additional_credits": false,
+      "utilize_additional_credits": null,
       "advanced_study_fund_allowance": false,
       "insurances_allowance": false
     },
@@ -59,7 +59,7 @@
       "id_number": "",
       "birth_date": "",
       "immigration_date": null,
-      "income_type": ""
+      "income_type": null
     },
     "exemption": {
       "reasons": {},
@@ -98,6 +98,7 @@
           "signed_object": ""
         }
       }
-    ]
+    ],
+    "is_additional_income": "false"
   }
 }
