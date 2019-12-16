@@ -28,7 +28,7 @@ class WOTSelect extends Component {
     for (var i = 0; i < data.length; i++) {
       items.push(
         <MenuItem key={data[i].value} value={data[i].value}>
-          {data[i].label}
+          {data[i].value}
         </MenuItem>
       );
     }

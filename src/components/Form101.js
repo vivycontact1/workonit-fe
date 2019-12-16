@@ -99,9 +99,6 @@ class Form101 extends Component {
   };
 
   setAdditionalIncome = (event, values) => {
-    alert(event.target.checked);
-    alert(JSON.stringify(values));
-
     values.employee.is_additional_income = event.target.checked
       ? "true"
       : values.employee.is_additional_income;
@@ -298,15 +295,14 @@ class Form101 extends Component {
                       size="3"
                       name="employee.address.city"
                       label={texts.city}
-                      data={appData.cities}
+                      data={appData.settlements}
                       required={true}
                     />
-                    <WOTSelect
+                    <WOTTextFeild
                       size="3"
                       name="employee.address.street"
-                      label={texts.street}
-                      data={appData.streets}
-                      required={true}
+                      label={texts.streets}
+                      required
                     />
                     <WOTTextFeild
                       size="3"
@@ -681,11 +677,6 @@ class Form101 extends Component {
                   </WOTSection>
                   {values.employee.marital_status === "MARRIED" ? (
                     <WOTSection title={texts.sectionSpouseDetails}>
-                      {values.employee.spouse ? (
-                        <Typography variant="body2" color="error">
-                          "You are married please provide your spouse details"
-                        </Typography>
-                      ) : null}
                       <WOTTextFeild
                         size="6"
                         name="employee.spouse.first_name"
@@ -844,16 +835,7 @@ class Form101 extends Component {
                               size="3"
                               name="employer.exemption.settlement"
                               label={texts.settlement}
-                              data={[
-                                {
-                                  value: "Option1",
-                                  label: "Option1"
-                                },
-                                {
-                                  value: "Option2",
-                                  label: "Option2"
-                                }
-                              ]}
+                              data={appData.credited_settlements}
                               required={true}
                             />
                             <WOTGrid size="4">
@@ -973,23 +955,20 @@ class Form101 extends Component {
                         ) : null}
                       </WOTBoxWrapper>
                       <WOTBoxWrapper>
-                        {(values.employee.exemption.reasons.SEPARATED_SINGLE_PARENT =
-                          values.employee.marital_status === "SEPERATE" &&
-                          values.children &&
-                          JSON.stringify(values.children).includes(
-                            '"allowance":true'
-                          )
-                            ? true
-                            : false)
-                          ? null
-                          : null}
-
                         <WOTCheckBox
                           size="12"
                           label={texts.singleParentExemption}
                           name="employee.exemption.reasons.SEPARATED_SINGLE_PARENT"
                           note={texts.singleParentNote}
-                          disabled={true}
+                          disabled={
+                            values.employee.marital_status === "MARRIED" ||
+                            !(
+                              values.children &&
+                              JSON.stringify(values.children).includes(
+                                '"allowance":true'
+                              )
+                            )
+                          }
                         />
                       </WOTBoxWrapper>
                       <WOTBoxWrapper>
