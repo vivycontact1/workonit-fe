@@ -1,4 +1,4 @@
-import React, { Component } from "react";
+import React, { Component, Fragment } from "react";
 import { Form, Field } from "react-final-form";
 import { TextField } from "final-form-material-ui";
 import RTL from "../utils/RTL.js";
@@ -40,6 +40,66 @@ import { validateEmail } from "../utils/Constants.js";
 import RestService from "../services/RestService.js";
 
 const uuid = window.location.pathname.split("form101/").pop();
+const validParent = children => {
+  let validParent = false;
+  if (children) {
+    for (var key in children) {
+      if (
+        children[key] &&
+        (children[key].name ||
+          children[key].birth_date ||
+          children[key].idNumber ||
+          children[key].custody ||
+          children[key].allowance) &&
+        validChild(children[key])
+      ) {
+        validParent = true;
+      }
+    }
+    return validParent;
+  }
+};
+
+const validChild = child => {
+  if (child.birth_date) {
+    var date = new Date(child.birth_date);
+    console.log(new Date().getFullYear() - date.getFullYear() < 19);
+    return new Date().getFullYear() - date.getFullYear() < 19;
+  }
+  return false;
+};
+
+/*const validChildren = children => {
+  let valid = false;
+  if (children) {
+    for (var key in children) {
+      if (children[key] && !valid) {
+        var date = new Date(children[key].birth_date);
+        console.log(new Date().getFullYear() - date.getFullYear() >= 19);
+        valid = new Date().getFullYear() - date.getFullYear() >= 19;
+      }
+    }
+  }
+  return valid;
+};*/
+
+const childNotInCustody = children => {
+  //child not in custody
+  if (children) {
+    for (var key in children) {
+      if (
+        children[key] &&
+        (children[key].name ||
+          children[key].birth_date ||
+          children[key].idNumber) &&
+        !children[key].custody
+      ) {
+        return true;
+      }
+    }
+  }
+  return false;
+};
 
 class Form101 extends Component {
   constructor(props) {
@@ -60,6 +120,8 @@ class Form101 extends Component {
 
     /* load default backend data */
     this.differentIncomeCounter = 0;
+    this.isValidParent = false;
+    this.isChildNotInCustody = true;
   }
 
   componentDidMount() {
@@ -494,7 +556,6 @@ class Form101 extends Component {
                         ))
                       }
                     </FieldArray>
-
                     <Grid item xs={12}>
                       <Tooltip title={texts.addChild}>
                         <AddCircleIcon
@@ -917,7 +978,11 @@ class Form101 extends Component {
                           </Grid>
                         ) : null}
                       </WOTBoxWrapper>
+
                       <WOTBoxWrapper>
+                        {values.employee.marital_status !== "MARRIED"
+                          ? (values.employee.exemption.reasons.SPOUSE_WITHOUT_INCOME = false)
+                          : null}
                         <WOTCheckBox
                           size="12"
                           label={texts.spouseWithoutIncomeExemption}
@@ -955,6 +1020,15 @@ class Form101 extends Component {
                         ) : null}
                       </WOTBoxWrapper>
                       <WOTBoxWrapper>
+                        {values.employee.marital_status === "MARRIED" ||
+                        !(
+                          values.children &&
+                          JSON.stringify(values.children).includes(
+                            '"allowance":true'
+                          )
+                        )
+                          ? (values.employee.exemption.reasons.SEPARATED_SINGLE_PARENT = false)
+                          : null}
                         <WOTCheckBox
                           size="12"
                           label={texts.singleParentExemption}
@@ -972,19 +1046,79 @@ class Form101 extends Component {
                         />
                       </WOTBoxWrapper>
                       <WOTBoxWrapper>
+                        {(this.isValidParent = validParent(values.children))
+                          ? null
+                          : null}
+
+                        {(values.employee.exemption.reasons.CHILDREN_IN_MY_CUSTODY =
+                          !this.isValidParent ||
+                          !(
+                            (values.employee.gender === "FEMALE" &&
+                              values.employee.marital_status === "MARRIED") ||
+                            (values.employee.marital_status !== "MARRIED" &&
+                              JSON.stringify(
+                                values.children ? values.children : ""
+                              ).includes('"allowance":true'))
+                          )
+                            ? false
+                            : values.employee.exemption.reasons
+                                .CHILDREN_IN_MY_CUSTODY)
+                          ? null
+                          : null}
+
                         <WOTCheckBox
                           size="12"
                           label={texts.childrenExemption}
                           name="employee.exemption.reasons.CHILDREN_IN_MY_CUSTODY"
                           note={texts.childrenNote}
+                          disabled={
+                            !this.isValidParent ||
+                            !(
+                              (values.employee.gender === "FEMALE" &&
+                                values.employee.marital_status === "MARRIED") ||
+                              (values.employee.marital_status !== "MARRIED" &&
+                                JSON.stringify(
+                                  values.children ? values.children : ""
+                                ).includes('"allowance":true'))
+                            )
+                          }
                         />
                       </WOTBoxWrapper>
                       <WOTBoxWrapper>
+                        {(this.isChildNotInCustody = childNotInCustody(
+                          values.children
+                        ))
+                          ? null
+                          : null}
+
+                        {(values.employee.exemption.reasons.MY_TODDLERS =
+                          !this.isValidParent ||
+                          !(
+                            (values.employee.gender === "MALE" &&
+                              values.employee.marital_status === "MARRIED") ||
+                            (values.employee.gender === "FEMALE" &&
+                              values.employee.marital_status !== "MARRIED" &&
+                              this.isChildNotInCustody)
+                          )
+                            ? false
+                            : values.employee.exemption.reasons.MY_TODDLERS)
+                          ? null
+                          : null}
                         <WOTCheckBox
                           size="12"
                           label={texts.toddlerChildrenExemption}
                           name="employee.exemption.reasons.MY_TODDLERS"
                           note={texts.toddlerChildrenNote}
+                          disabled={
+                            !this.isValidParent ||
+                            !(
+                              (values.employee.gender === "MALE" &&
+                                values.employee.marital_status === "MARRIED") ||
+                              (values.employee.gender === "FEMALE" &&
+                                values.employee.marital_status !== "MARRIED" &&
+                                this.isChildNotInCustody)
+                            )
+                          }
                         />
                       </WOTBoxWrapper>
                       <WOTBoxWrapper>
@@ -992,6 +1126,12 @@ class Form101 extends Component {
                           size="12"
                           label={texts.singleParentToChildrenExemption}
                           name="employee.exemption.reasons.SINGLE_PARENT"
+                          disabled={
+                            !this.isValidParent ||
+                            (!values.employee.exemption.reasons
+                              .CHILDREN_IN_MY_CUSTODY &&
+                              !values.employee.exemption.reasons.MY_TODDLERS)
+                          }
                         />
                       </WOTBoxWrapper>
                       <WOTBoxWrapper>
@@ -1146,7 +1286,7 @@ class Form101 extends Component {
                   >
                     "Employee :"{JSON.stringify(values)}
                   </span>
-                  <pre>{JSON.stringify(values.employee.children)}</pre>
+                  <pre>{JSON.stringify(values.children)}</pre>
                 </form>
               )}
             />
