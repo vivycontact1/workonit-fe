@@ -44,15 +44,7 @@ const validParent = children => {
   let validParent = false;
   if (children) {
     for (var key in children) {
-      if (
-        children[key] &&
-        (children[key].name ||
-          children[key].birth_date ||
-          children[key].idNumber ||
-          children[key].custody ||
-          children[key].allowance) &&
-        validChild(children[key])
-      ) {
+      if (children[key] && validChild(children[key])) {
         validParent = true;
       }
     }
@@ -67,6 +59,23 @@ const validChild = child => {
     return new Date().getFullYear() - date.getFullYear() < 19;
   }
   return false;
+};
+
+const youngAge = (maleBirthDate, femaleBirthDate) => {
+  debugger;
+  let mAge = 0;
+  let fAge = 0;
+  if (maleBirthDate) {
+    mAge = new Date().getFullYear() - new Date(maleBirthDate).getFullYear();
+  }
+  if (femaleBirthDate) {
+    fAge = new Date().getFullYear() - new Date(femaleBirthDate).getFullYear();
+  }
+
+  return (
+    !(mAge < 16 || mAge >= 18) &&
+    (!femaleBirthDate || !(fAge < 16 || fAge >= 18))
+  );
 };
 
 /*const validChildren = children => {
@@ -122,6 +131,7 @@ class Form101 extends Component {
     this.differentIncomeCounter = 0;
     this.isValidParent = false;
     this.isChildNotInCustody = true;
+    this.isYoungAge = false;
   }
 
   componentDidMount() {
@@ -1140,6 +1150,9 @@ class Form101 extends Component {
                           label={texts.childrenNotInPossessionExemption}
                           name="employee.exemption.reasons.CHILD_SUPPORT"
                           note={texts.childrenNotInPossessionNote}
+                          disabled={
+                            !this.isValidParent || this.isChildNotInCustody
+                          }
                         />
                       </WOTBoxWrapper>
                       <WOTBoxWrapper>
@@ -1148,6 +1161,7 @@ class Form101 extends Component {
                           label={texts.inCapacitatedChildExemption}
                           name="employee.exemption.reasons.DISABLED_CHILDREN"
                           note={texts.inCapacitatedChildNote}
+                          disabled={!this.isValidParent}
                         />
                       </WOTBoxWrapper>
                       <WOTBoxWrapper>
@@ -1156,13 +1170,25 @@ class Form101 extends Component {
                           label={texts.formerSpousesExemption}
                           name="employee.exemption.reasons.ALIMONY"
                           note={texts.formerSpousesNote}
+                          disabled={
+                            values.employee.marital_status !== "MARRIED"
+                          }
                         />
                       </WOTBoxWrapper>
                       <WOTBoxWrapper>
+                        {(this.isYoungAge = youngAge(
+                          values.employee.birth_date,
+                          values.employee.spouse
+                            ? values.employee.spouse.birth_date
+                            : null
+                        ))
+                          ? null
+                          : null}
                         <WOTCheckBox
                           size="12"
                           label={texts.marriageAgeLessExemption}
                           name="employee.exemption.reasons.YOUNG_AGE"
+                          disabled={!this.isYoungAge}
                         />
                       </WOTBoxWrapper>
                       <WOTBoxWrapper>
