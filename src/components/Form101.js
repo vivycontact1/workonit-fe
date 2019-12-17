@@ -1,6 +1,5 @@
-import React, { Component, Fragment } from "react";
-import { Form, Field } from "react-final-form";
-import { TextField } from "final-form-material-ui";
+import React, { Component } from "react";
+import { Form } from "react-final-form";
 import RTL from "../utils/RTL.js";
 import SignaturePad from "react-signature-canvas";
 import SignatureStyles from "./../css/signature.css";
@@ -55,7 +54,6 @@ const validParent = children => {
 const validChild = child => {
   if (child.birth_date) {
     var date = new Date(child.birth_date);
-    console.log(new Date().getFullYear() - date.getFullYear() < 19);
     return new Date().getFullYear() - date.getFullYear() < 19;
   }
   return false;
@@ -215,19 +213,11 @@ class Form101 extends Component {
   };
 
   clear = () => {
-    console.log(this.state.values);
-    console.log(this.state.values.imageData);
-    // this.state.values.imageData = null;
-    this.setState({ values: { imageData: null } });
-    console.log(this.state.values.imageData);
     this.signature.clear();
   };
 
   handleEnd = data => {
-    console.log(this.signature.isEmpty());
     console.log(this.signature.toDataURL());
-    this.setState({ values: { imageData: this.signature.toDataURL() } });
-    //this.setState({ values: { imageData: this.signature.toDataURL() } });
   };
 
   loadYear() {
@@ -857,8 +847,6 @@ class Form101 extends Component {
                             disabled
                           />
                         )}
-                        {/* employee.exemption.reasons.ISRAELI_RESIDENCE copy
-                        above value */}
                       </WOTBoxWrapper>
                       <WOTBoxWrapper>
                         <WOTCheckBox
@@ -1289,18 +1277,6 @@ class Form101 extends Component {
                       </Button>
                     </Grid>
                   </Grid>
-                  {this.signature.imageData ? (
-                    <Field
-                      fullWidth
-                      required
-                      name="imageData"
-                      component={TextField}
-                      type="text"
-                      label="image data"
-                      variant="outlined"
-                      value={this.signature.toDataURL("image/png")}
-                    />
-                  ) : null}
                   <pre>{JSON.stringify(values.year)}</pre>
                   <pre>"Employer :"{JSON.stringify(values.employer)}</pre>
                   <span
