@@ -62,7 +62,6 @@ const validChild = child => {
 };
 
 const youngAge = (maleBirthDate, femaleBirthDate) => {
-  debugger;
   let mAge = 0;
   let fAge = 0;
   if (maleBirthDate) {
@@ -1138,9 +1137,9 @@ class Form101 extends Component {
                           name="employee.exemption.reasons.SINGLE_PARENT"
                           disabled={
                             !this.isValidParent ||
-                            (!values.employee.exemption.reasons
-                              .CHILDREN_IN_MY_CUSTODY &&
-                              !values.employee.exemption.reasons.MY_TODDLERS)
+                            !values.employee.exemption.reasons
+                              .CHILDREN_IN_MY_CUSTODY ||
+                            !values.employee.exemption.reasons.MY_TODDLERS
                           }
                         />
                       </WOTBoxWrapper>
