@@ -187,6 +187,7 @@ export const texts = {
     "ניתן לסמן וי רק אם ציינת בפרק ב' שהינך נשוי/אה.",
   spouseWithoutIncomeNote:
     'רק אם העובד/ת או בן/בת הזוג הגיע/ה לגיל פרישה או שהוא/היא נכה או עיוור/ת עפ"י סעיף 9(5) לפקודה.',
+  spouseWithoutIncomeMsg: `אישור נכה או עיוור בגין העובד/ת ו/או בן/בת הזוג`,
   singleParentExemption: "6. אני הורה במשפחה חד הורית החי בנפרד",
   //below validation if child is not filled
   singleParentValidation:
@@ -221,12 +222,11 @@ export const texts = {
   //If no validation
   childrenNotInPossessionProofMsg: "צילום פסק דין המחייב בתשלום מזונות",
   //attachFiles goes here
-  inCapacitatedChildExemption:
+  disabledChildExemption:
     "11. אני הורה לילד נטול יכולת שטרם מלאו לו 19 שנים, בגינו אני מקבל/ת גמלת ילד נכה מהמוסד לביטוח לאומי.",
-  inCapacitatedChildNote:
+  disabledChildNote:
     "בן זוגי אינו מקבל נקודות זיכוי אלה. לילדי, בגינו אני מבקש את נקודות הזיכוי, אין הכנסות בשנה הנוכחית.",
-  incapacitatedChildProofMsg:
-    "אישור גמלת ילד נכה מהמוסד לביטוח לאומי לשנה נוכחית",
+  disabledChildProofMsg: "אישור גמלת ילד נכה מהמוסד לביטוח לאומי לשנה נוכחית",
   //attachFiles goes here
   formerSpousesExemption: "12. בגין מזונות לבן/בת זוגי לשעבר.",
   formerSpousesNote: ' ימולא ע"י מי שנישא בשנית.',
@@ -274,6 +274,7 @@ export const texts = {
   other: "אחר",
   //fields
   // monthlyIncome - monthlyIncome: "הכנסה חודשית",
+  salaryProofMsg: "צילום תלוש שכר",
   monthlyIncomeNote: "לפי התלושים",
   taxDeducted: "המס שנוכה",
   taxDeductedNote: "לפי התלושים",

@@ -11,6 +11,7 @@ import DeleteIcon from "@material-ui/icons/Delete";
 import WOTMessage from "./WOTMessage";
 import RestService from "../services/RestService.js";
 import { contentTypes, baseUrl } from "./../utils/Constants.js";
+import { texts } from "../data/WOTApplicationTexts.js";
 
 class WOTFileUpload extends Component {
   constructor(props) {
@@ -167,7 +168,7 @@ class WOTFileUpload extends Component {
             onChange={event => this.handleUploadFile(event)}
             component="label"
           >
-            <Tooltip title={"texts.attachFiles"}>
+            <Tooltip title={texts.attachFiles}>
               {this.state.uploadDisabled ? (
                 <CloudUploadIcon style={{ fontSize: "30px" }}></CloudUploadIcon>
               ) : (

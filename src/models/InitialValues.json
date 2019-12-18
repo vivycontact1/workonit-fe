@@ -85,20 +85,6 @@
         "signed_object": ""
       }
     },
-    "additional_employers": [
-      {
-        "name": "",
-        "address": "",
-        "deduction_file_number": "",
-        "income_type": "",
-        "total_monthly_salary": "",
-        "deducted_tax": "",
-        "attachment": {
-          "file_name": "",
-          "signed_object": ""
-        }
-      }
-    ],
     "is_additional_income": "false"
   }
 }

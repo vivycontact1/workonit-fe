@@ -25,6 +25,7 @@ export default function WOTRadioButton(props) {
             type="radio"
             value={props.value}
             disabled={props.disabled}
+            onClick={props.onClick}
           />
         }
       />
