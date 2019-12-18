@@ -865,6 +865,13 @@ class Form101 extends Component {
                               type="DISABILITY_CONFIRMATION"
                               action={this.uploadHandler}
                             />
+                            {values.employee.is_additional_income !==
+                            "false" ? (
+                              <WOTMessage
+                                type="error"
+                                title={texts.blindAdditionalIncomeCautionMsg}
+                              />
+                            ) : null}
                           </WOTGrid>
                         ) : null}
                       </WOTBoxWrapper>
@@ -884,11 +891,6 @@ class Form101 extends Component {
                               label="{texts.settlementsince}"
                               required={true}
                             />
-                            <WOTTextFeild
-                              size="4"
-                              name="employer.exemption.settlement"
-                              label={texts.address}
-                            />
                             <WOTSelect
                               size="3"
                               name="employer.exemption.settlement"
@@ -900,7 +902,7 @@ class Form101 extends Component {
                               <Typography
                                 style={{ paddingRight: 10 }}
                                 variant="body1"
-                                color="textPrimary"
+                                color="textSecondary"
                               >
                                 {texts.approvalOfAuthority}
                               </Typography>
@@ -955,20 +957,11 @@ class Form101 extends Component {
                               ) : null}
                             </WOTGrid>
                             <WOTGrid size="6">
-                              <Typography
-                                style={{ paddingRight: 10 }}
-                                variant="body2"
-                                color="textPrimary"
-                              >
-                                {
-                                  texts.immigrant_or_returning_resident_no_income_until_title
-                                }
-                              </Typography>
                               <WOTDate
                                 name="employee.exemption.immigrant_or_returning_resident_no_income_until"
-                                label="{
-                                texts.immigrant_or_returning_resident_no_income_until
-                              }"
+                                label={
+                                  texts.immigrant_or_returning_resident_no_income_until_title
+                                }
                                 required={true}
                               />
                             </WOTGrid>
@@ -1222,26 +1215,25 @@ class Form101 extends Component {
                         <br />
                         חתימת המבקש/ת
                       </Typography>
-                      <Grid
-                        item
-                        size="12"
-                        style={{
-                          backgroundColor: "#e0e0e0",
-                          marginLeft: 150
-                        }}
-                      >
+                      <WOTGrid item size="4">
+                        {/* expected 368/72 */}
                         <SignaturePad
                           canvasProps={{
-                            width: 700,
-                            height: 200,
-                            className: SignatureStyles.sigPad
+                            className: SignatureStyles.sigPad,
+                            style: {
+                              backgroundColor: "#e0e0e0",
+                              width: "100%",
+                              height: "20%",
+                              padding: "5px",
+                              minWidth: "378px"
+                            }
                           }}
                           ref={ref => {
                             this.signature = ref;
                           }}
                           onEnd={this.handleEnd}
                         />
-                      </Grid>
+                      </WOTGrid>
 
                       <Grid item size="6" style={{ marginTop: 16 }}>
                         <Button

@@ -69,7 +69,7 @@ export const texts = {
   //name
   //idNumber
   //birth_date
-  custodyCheckBox: "custody label here",
+  custodyCheckBox: "הילד נמצא בחזקתי",
   allowanceCheckBox: "אני מקבל/ת בגינו/ה קצבת ילדים מביטוח לאומי",
   //Section 4 - nested inside employee
   sectionEmployerIncome: "ד. פרטים על הכנסותיי ממעביד זה",
@@ -288,5 +288,7 @@ export const texts = {
   //exemption extra
   immigrant_or_returning_resident_since: "מתאריך",
   immigrant_or_returning_resident_no_income_until_title:
-    "לא הייתה לי הכנסה בישראל מתחילת שנת המס הנוכחית עד תאריך"
+    "לא הייתה לי הכנסה בישראל מתחילת שנת המס הנוכחית עד תאריך",
+  blindAdditionalIncomeCautionMsg: `מכיוון שלא סימנת בפרק ה' כי "אין לי הכנסות אחרות לרבות מלגות", עליך לפנות לפקיד השומה לצורך עריכת תיאום מס.
+    אם יש לך אישור לתיאום מס מפקיד השומה, תוכל לצרף אותו בחלק ט' של הטופס.`
 };
