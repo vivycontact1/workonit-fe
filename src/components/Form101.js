@@ -1036,25 +1036,26 @@ class Form101 extends Component {
                         />
                       </WOTBoxWrapper>
                       <WOTBoxWrapper>
-                        {(this.isValidParent = validParent(values.children))
-                          ? null
-                          : null}
+                        <Fragment>
+                          {(this.isValidParent = validParent(values.children))}
 
-                        {(values.employee.exemption.reasons.CHILDREN_IN_MY_CUSTODY =
-                          !this.isValidParent ||
-                          !(
-                            (values.employee.gender === "FEMALE" &&
-                              values.employee.marital_status === "MARRIED") ||
-                            (values.employee.marital_status !== "MARRIED" &&
-                              JSON.stringify(
-                                values.children ? values.children : ""
-                              ).includes('"allowance":true'))
-                          )
-                            ? false
-                            : values.employee.exemption.reasons
-                                .CHILDREN_IN_MY_CUSTODY)
-                          ? null
-                          : null}
+                          {
+                            (values.employee.exemption.reasons.CHILDREN_IN_MY_CUSTODY =
+                              !this.isValidParent ||
+                              !(
+                                (values.employee.gender === "FEMALE" &&
+                                  values.employee.marital_status ===
+                                    "MARRIED") ||
+                                (values.employee.marital_status !== "MARRIED" &&
+                                  JSON.stringify(
+                                    values.children ? values.children : ""
+                                  ).includes('"allowance":true'))
+                              )
+                                ? false
+                                : values.employee.exemption.reasons
+                                    .CHILDREN_IN_MY_CUSTODY)
+                          }
+                        </Fragment>
                         {/*7 */}
                         <WOTCheckBox
                           size="12"
@@ -1084,25 +1085,29 @@ class Form101 extends Component {
                         ) : null}
                       </WOTBoxWrapper>
                       <WOTBoxWrapper>
-                        {(this.isChildNotInCustody = childNotInCustody(
-                          values.children
-                        ))
-                          ? null
-                          : null}
+                        <Fragment>
+                          {
+                            (this.isChildNotInCustody = childNotInCustody(
+                              values.children
+                            ))
+                          }
 
-                        {(values.employee.exemption.reasons.MY_TODDLERS =
-                          !this.isValidParent ||
-                          !(
-                            (values.employee.gender === "MALE" &&
-                              values.employee.marital_status === "MARRIED") ||
-                            (values.employee.gender === "FEMALE" &&
-                              values.employee.marital_status !== "MARRIED" &&
-                              this.isChildNotInCustody)
-                          )
-                            ? false
-                            : values.employee.exemption.reasons.MY_TODDLERS)
-                          ? null
-                          : null}
+                          {
+                            (values.employee.exemption.reasons.MY_TODDLERS =
+                              !this.isValidParent ||
+                              !(
+                                (values.employee.gender === "MALE" &&
+                                  values.employee.marital_status ===
+                                    "MARRIED") ||
+                                (values.employee.gender === "FEMALE" &&
+                                  values.employee.marital_status !==
+                                    "MARRIED" &&
+                                  this.isChildNotInCustody)
+                              )
+                                ? false
+                                : values.employee.exemption.reasons.MY_TODDLERS)
+                          }
+                        </Fragment>
                         {/*8 */}
                         <WOTCheckBox
                           size="12"
@@ -1123,17 +1128,20 @@ class Form101 extends Component {
                       </WOTBoxWrapper>
                       <WOTBoxWrapper>
                         {/*9 */}
-                        {(values.employee.exemption.reasons.SINGLE_PARENT =
-                          !this.isValidParent ||
-                          !(
-                            values.employee.exemption.reasons
-                              .CHILDREN_IN_MY_CUSTODY ||
-                            values.employee.exemption.reasons.MY_TODDLERS
-                          )
-                            ? false
-                            : values.employee.exemption.reasons.SINGLE_PARENT)
-                          ? null
-                          : null}
+                        <Fragment>
+                          {
+                            (values.employee.exemption.reasons.SINGLE_PARENT =
+                              !this.isValidParent ||
+                              !(
+                                values.employee.exemption.reasons
+                                  .CHILDREN_IN_MY_CUSTODY ||
+                                values.employee.exemption.reasons.MY_TODDLERS
+                              )
+                                ? false
+                                : values.employee.exemption.reasons
+                                    .SINGLE_PARENT)
+                          }
+                        </Fragment>
                         <WOTCheckBox
                           size="12"
                           label={texts.singleParentToChildrenExemption}
@@ -1245,14 +1253,16 @@ class Form101 extends Component {
                       </WOTBoxWrapper>
                       <WOTBoxWrapper>
                         {/*13 */}
-                        {(this.isYoungAge = youngAge(
-                          values.employee.birth_date,
-                          values.employee.spouse
-                            ? values.employee.spouse.birth_date
-                            : null
-                        ))
-                          ? null
-                          : null}
+                        <Fragment>
+                          {
+                            (this.isYoungAge = youngAge(
+                              values.employee.birth_date,
+                              values.employee.spouse
+                                ? values.employee.spouse.birth_date
+                                : null
+                            ))
+                          }
+                        </Fragment>
                         <WOTCheckBox
                           size="12"
                           label={texts.marriageAgeLessExemption}
