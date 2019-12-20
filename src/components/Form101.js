@@ -1,8 +1,6 @@
 import React, { Component, Fragment } from "react";
 import { Form } from "react-final-form";
 import RTL from "../utils/RTL.js";
-import SignaturePad from "react-signature-canvas";
-import SignatureStyles from "./../css/signature.css";
 import appData from "./../data/ApplicationData.json";
 import arrayMutators from "final-form-arrays";
 import { FieldArray } from "react-final-form-arrays";
@@ -37,8 +35,21 @@ import WOTGrid from "../custom/WOTGrid.js";
 import WOTFileUpload from "../custom/WOTFileUpload.js";
 import { validateEmail } from "../utils/Constants.js";
 import RestService from "../services/RestService.js";
+import WOTSignature from "../custom/WOTSignature.js";
 
 const uuid = window.location.pathname.split("form101/").pop();
+
+const currentDate = new Date();
+
+const getAdditionalYear = () => {
+  if (currentDate.getMonth() === 11) {
+    return currentDate.getFullYear() + 1;
+  } else if (currentDate.getMonth() === 0) {
+    return currentDate.getFullYear() - 1;
+  }
+  return null;
+};
+
 const validParent = children => {
   let validParent = false;
   if (children) {
@@ -54,7 +65,7 @@ const validParent = children => {
 const validChild = child => {
   if (child.name && child.idNumber && child.birth_date) {
     var date = new Date(child.birth_date);
-    return new Date().getFullYear() - date.getFullYear() < 19;
+    return currentDate.getFullYear() - date.getFullYear() < 19;
   }
   return false;
 };
@@ -63,10 +74,10 @@ const youngAge = (maleBirthDate, femaleBirthDate) => {
   let mAge = 0;
   let fAge = 0;
   if (maleBirthDate) {
-    mAge = new Date().getFullYear() - new Date(maleBirthDate).getFullYear();
+    mAge = currentDate.getFullYear() - new Date(maleBirthDate).getFullYear();
   }
   if (femaleBirthDate) {
-    fAge = new Date().getFullYear() - new Date(femaleBirthDate).getFullYear();
+    fAge = currentDate.getFullYear() - new Date(femaleBirthDate).getFullYear();
   }
 
   return (
@@ -111,29 +122,29 @@ class Form101 extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      fileAttachments: { id: null, seperate: null },
-      employer: null,
-      currentYear: "",
-      additionalYear: ""
+      attachments: null,
+      employer: null
     };
     this.restService = new RestService();
-    this.signature = {};
-    /*file upload usage*/
-    this.uploadHandler = this.uploadHandler.bind(this);
-    //this.seperatedUploadHandler = this.seperatedUploadHandler.bind(this);
+    this.signature = null;
 
-    /* for validations */
-
-    /* load default backend data */
+    /*  default data */
     this.differentIncomeCounter = 0;
     this.isValidParent = false;
     this.isChildNotInCustody = true;
     this.isYoungAge = false;
+    this.currentYear = currentDate.getFullYear();
+    this.additionalYear = getAdditionalYear();
+
+    /*bindings*/
+    this.uploadHandler = this.uploadHandler.bind(this);
+    this.handleSignature = this.handleSignature.bind(this);
+    this.signatureValidationMsg = null;
+    this.attachments = {};
   }
 
   componentDidMount() {
     this.loadEmployerData();
-    this.loadYear();
   }
 
   loadEmployerData = async () => {
@@ -173,10 +184,8 @@ class Form101 extends Component {
       : values.employee.is_additional_income;
   };
 
-  uploadHandler(attachmentType, fileObject) {
-    this.setState({
-      fileAttachments: { attachmentType: fileObject }
-    });
+  uploadHandler(type, fileObject) {
+    this.attachments[type] = fileObject;
   }
 
   onSubmit = async values => {
@@ -184,9 +193,21 @@ class Form101 extends Component {
     await sleep(300);
     window.alert(JSON.stringify(values, 0, 2));
     //set values from file uploads
-    values.employee.id.attachment.type = this.state.idAttachment.type;
-    values.employee.id.attachment.file_name = this.state.idAttachment.file_name;
-    values.employee.id.attachment.signed_object = this.state.idAttachment.signed_object;
+    if (this.attachments) {
+      let attachments = this.attachments;
+      if (attachments["id"]) {
+        //values.employee.id.attachment.type = attachments["id"].type;
+        values.employee.id.attachment.file_name = attachments["id"].file_name;
+        values.employee.id.attachment.signed_object =
+          attachments["id"].signed_object;
+        delete attachments["id"];
+      }
+      for (var key in attachments) {
+        if (attachments.hasOwnProperty(key)) {
+          values.employee.exemption.attachments.push(attachments[key]);
+        }
+      }
+    }
     window.alert(JSON.stringify(values, 0, 2));
   };
 
@@ -212,22 +233,8 @@ class Form101 extends Component {
     return errors;*/
   };
 
-  clear = () => {
-    this.signature.clear();
-  };
-
-  handleEnd = data => {
-    console.log(this.signature.toDataURL().length);
-  };
-
-  loadYear() {
-    let d = new Date();
-    this.setState({ currentYear: d.getFullYear() });
-    if (d.getMonth() === 11) {
-      this.setState({ additionalYear: d.getFullYear() + 1 });
-    } else if (d.getMonth() === 0) {
-      this.setState({ additionalYear: d.getFullYear() - 1 });
-    }
+  handleSignature(data) {
+    this.signature = data;
   }
 
   render() {
@@ -247,7 +254,7 @@ class Form101 extends Component {
                 ...arrayMutators
               }}
               initialValues={{
-                year: this.state.currentYear.toString(),
+                year: this.currentYear.toString(),
                 employer: this.state.employer,
                 employee: initialValues.employee,
                 forceAdditionalIncome: false
@@ -269,16 +276,16 @@ class Form101 extends Component {
                       <WOTRadioGroup>
                         <WOTRadioButton
                           size="6"
-                          label={this.state.currentYear}
+                          label={this.currentYear}
                           name="year"
-                          value={this.state.currentYear.toString()}
+                          value={this.currentYear.toString()}
                         />
-                        {this.state.additionalYear ? (
+                        {this.additionalYear ? (
                           <WOTRadioButton
                             size="6"
-                            label={this.state.additionalYear}
+                            label={this.additionalYear}
                             name="year"
-                            value={this.state.additionalYear.toString()}
+                            value={this.additionalYear.toString()}
                           />
                         ) : null}
                       </WOTRadioGroup>
@@ -332,6 +339,7 @@ class Form101 extends Component {
                       size="6"
                       name="employee.id.number"
                       label={texts.idNumber}
+                      type="number"
                       required
                     />
                     <WOTGrid size="6">
@@ -1509,35 +1517,7 @@ class Form101 extends Component {
                         <br />
                         חתימת המבקש/ת
                       </Typography>
-                      <WOTGrid item size="4">
-                        {/* expected 368/72 */}
-                        <SignaturePad
-                          canvasProps={{
-                            className: SignatureStyles.sigPad,
-                            style: {
-                              backgroundColor: "#e0e0e0",
-                              width: "100%",
-                              height: "20%",
-                              padding: "5px",
-                              minWidth: "378px"
-                            }
-                          }}
-                          ref={ref => {
-                            this.signature = ref;
-                          }}
-                          onEnd={this.handleEnd}
-                        />
-                      </WOTGrid>
-
-                      <Grid item size="6" style={{ marginTop: 16 }}>
-                        <Button
-                          type="button"
-                          variant="contained"
-                          onClick={this.clear}
-                        >
-                          {texts.clearSignature}
-                        </Button>
-                      </Grid>
+                      <WOTSignature onDraw={this.handleSignature} />
                     </WOTBoxWrapper>
                   </WOTSection>
 

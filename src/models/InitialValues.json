@@ -70,13 +70,7 @@
       "immigrant_or_returning_resident_no_income_until": "",
       "start_service": "",
       "end_service": "",
-      "attachments": [
-        {
-          "type": "",
-          "file_name": "",
-          "signed_object": ""
-        }
-      ]
+      "attachments": []
     },
     "tax_coordination": {
       "reason": "",

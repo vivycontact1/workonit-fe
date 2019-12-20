@@ -21,9 +21,8 @@ class WOTFileUpload extends Component {
       displayName: null,
       error: null,
       fileObj: {
-        name: null,
         type: null,
-        size: null,
+        file_name: null,
         signedObject: null
       }
     };
@@ -67,10 +66,9 @@ class WOTFileUpload extends Component {
 
         this.setState({
           fileObj: {
-            name: formValues.key,
-            type: file.type,
-            size: file.size,
-            signedObject: response.data.signed_object
+            type: this.props.type,
+            file_name: formValues.key,
+            signed_object: response.data.signed_object
           }
         });
       })
@@ -134,13 +132,13 @@ class WOTFileUpload extends Component {
   handleFileCancel = event => {
     setTimeout(3000);
     this.restService
-      .delete("http://localhost:8080/delete/" + this.state.fileName)
+      .delete("http://localhost:8080/delete/" + this.state.fileObj.name)
       .then(response => {
         console.log("File " + this.state.fileName + " is deleted");
         this.setState({
           uploading: false,
           displayName: null,
-          fileObj: { name: null, type: null, size: null, signedObject: null }
+          fileObj: { type: null, file_name: null, signed_object: null }
         });
       })
       .catch(function(error) {
@@ -156,7 +154,7 @@ class WOTFileUpload extends Component {
           console.log("Upload error. HTTP error/status code=", error.message);
         }
       });
-    this.props.action(this.props.id, this.state.fileObj);
+    this.props.action(this.props.type, this.state.fileObj);
   };
 
   render() {
