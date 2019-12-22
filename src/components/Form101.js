@@ -232,9 +232,9 @@ class Form101 extends Component {
           attachments["id"].signed_object;
         delete attachments["id"];
       }
-      for (var key in attachments) {
-        if (attachments.hasOwnProperty(key)) {
-          values.employee.exemption.attachments.push(attachments[key]);
+      for (var k in attachments) {
+        if (attachments.hasOwnProperty(k)) {
+          values.employee.exemption.attachments.push(attachments[k]);
         }
       }
     }
