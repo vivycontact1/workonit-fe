@@ -49,7 +49,7 @@
       "allowance": false,
       "scholarship": false,
       "additional_income_source": "",
-      "utilize_additional_credits": false,
+      "utilize_additional_credits": null,
       "advanced_study_fund_allowance": false,
       "insurances_allowance": false
     },
@@ -59,10 +59,10 @@
       "id_number": "",
       "birth_date": "",
       "immigration_date": null,
-      "income_type": ""
+      "income_type": null
     },
     "exemption": {
-      "reasons": "",
+      "reasons": {},
       "settlement_since": "",
       "settlement": "",
       "immigrant_or_returning_resident": false,
@@ -70,13 +70,7 @@
       "immigrant_or_returning_resident_no_income_until": "",
       "start_service": "",
       "end_service": "",
-      "attachments": [
-        {
-          "type": "",
-          "file_name": "",
-          "signed_object": ""
-        }
-      ]
+      "attachments": []
     },
     "tax_coordination": {
       "reason": "",
@@ -85,19 +79,6 @@
         "signed_object": ""
       }
     },
-    "additional_employers": [
-      {
-        "name": "",
-        "address": "",
-        "deduction_file_number": "",
-        "income_type": "",
-        "total_monthly_salary": "",
-        "deducted_tax": "",
-        "attachment": {
-          "file_name": "",
-          "signed_object": ""
-        }
-      }
-    ]
+    "is_additional_income": "false"
   }
 }

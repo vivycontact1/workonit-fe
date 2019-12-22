@@ -1,5 +1,5 @@
 import React from "react";
-import { FormLabel, FormControl, FormGroup, Paper } from "@material-ui/core";
+import { FormLabel, Paper } from "@material-ui/core";
 
 export default function WOTBoxWrapper(props) {
   var style =
@@ -8,10 +8,10 @@ export default function WOTBoxWrapper(props) {
       : props.style;
   return (
     <Paper style={style}>
-      <FormControl component="fieldset">
+      {props.label ? (
         <FormLabel component="legend">{props.label}</FormLabel>
-        <FormGroup>{props.children}</FormGroup>
-      </FormControl>
+      ) : null}
+      {props.children}
     </Paper>
   );
 }

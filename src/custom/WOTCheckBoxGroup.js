@@ -1,5 +1,6 @@
 import React from "react";
 import { Grid, FormLabel, FormControl, FormGroup } from "@material-ui/core";
+import sizes from "./../utils/sizes.json";
 
 export default function WOTCheckBoxGroup(props) {
   var size = props.size == null ? "12" : props.size;
@@ -11,7 +12,6 @@ export default function WOTCheckBoxGroup(props) {
       md={sizes[size].md}
       lg={sizes[size].lg}
       xl={sizes[size].xl}
-      item
       style={{ padding: 5 }}
     >
       <FormControl component="fieldset">

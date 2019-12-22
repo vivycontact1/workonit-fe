@@ -11,6 +11,7 @@ import DeleteIcon from "@material-ui/icons/Delete";
 import WOTMessage from "./WOTMessage";
 import RestService from "../services/RestService.js";
 import { contentTypes, baseUrl } from "./../utils/Constants.js";
+import { texts } from "../data/WOTApplicationTexts.js";
 
 class WOTFileUpload extends Component {
   constructor(props) {
@@ -20,9 +21,8 @@ class WOTFileUpload extends Component {
       displayName: null,
       error: null,
       fileObj: {
-        name: null,
         type: null,
-        size: null,
+        file_name: null,
         signedObject: null
       }
     };
@@ -49,7 +49,7 @@ class WOTFileUpload extends Component {
     /*get the info to upload from backend to call s3*/
     await this.restService
       .post(
-        baseUrl + "/signed-s3-upload/",
+        baseUrl + "/employer/" + this.props.uuid + "/signed-s3-upload",
         {
           file_name: file.name,
           size: file.size,
@@ -66,10 +66,9 @@ class WOTFileUpload extends Component {
 
         this.setState({
           fileObj: {
-            name: formValues.key,
-            type: file.type,
-            size: file.size,
-            signedObject: response.data.signed_object
+            type: this.props.type,
+            file_name: formValues.key,
+            signed_object: response.data.signed_object
           }
         });
       })
@@ -133,13 +132,13 @@ class WOTFileUpload extends Component {
   handleFileCancel = event => {
     setTimeout(3000);
     this.restService
-      .delete("http://localhost:8080/delete/" + this.state.fileName)
+      .delete("http://localhost:8080/delete/" + this.state.fileObj.name)
       .then(response => {
         console.log("File " + this.state.fileName + " is deleted");
         this.setState({
           uploading: false,
           displayName: null,
-          fileObj: { name: null, type: null, size: null, signedObject: null }
+          fileObj: { type: null, file_name: null, signed_object: null }
         });
       })
       .catch(function(error) {
@@ -155,24 +154,24 @@ class WOTFileUpload extends Component {
           console.log("Upload error. HTTP error/status code=", error.message);
         }
       });
-    this.props.action(this.props.id, this.state.fileObj);
+    this.props.action(this.props.type, this.state.fileObj);
   };
 
   render() {
     return (
-      <Grid container>
+      <Grid container style={this.props.style}>
         <Grid item xs={12}>
           <Button
             disabled={this.state.uploadDisabled}
             onChange={event => this.handleUploadFile(event)}
             component="label"
           >
-            <Tooltip title={"texts.attachFiles"}>
+            <Tooltip title={texts.attachFiles}>
               {this.state.uploadDisabled ? (
-                <CloudUploadIcon style={{ fontSize: "50px" }}></CloudUploadIcon>
+                <CloudUploadIcon style={{ fontSize: "30px" }}></CloudUploadIcon>
               ) : (
                 <CloudUploadIcon
-                  style={{ fontSize: "50px", color: "green" }}
+                  style={{ fontSize: "30px", color: "green" }}
                 ></CloudUploadIcon>
               )}
             </Tooltip>

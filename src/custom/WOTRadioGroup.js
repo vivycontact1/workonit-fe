@@ -4,6 +4,7 @@ import sizes from "./../utils/sizes.json";
 
 export default function WOTRadioGroup(props) {
   var size = props.size == null ? "12" : props.size;
+  var labelStyle = props.labelStyle ? props.labelStyle : null;
   return (
     <Grid
       item
@@ -15,7 +16,9 @@ export default function WOTRadioGroup(props) {
       style={{ padding: 5 }}
     >
       <FormControl component="fieldset">
-        <FormLabel component="legend">{props.label}</FormLabel>
+        <FormLabel component="legend" style={labelStyle}>
+          {props.label}
+        </FormLabel>
         <RadioGroup row>{props.children}</RadioGroup>
       </FormControl>
     </Grid>

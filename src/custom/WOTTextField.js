@@ -8,6 +8,7 @@ import { required } from "./../utils/Constants.js";
 export default class WOTTextFeild extends Component {
   constructor(props) {
     super(props);
+    this.type = props.type ? props.type : "text";
     this.variant = props.variant == null ? "outlined" : props.variant;
     this.size = props.size == null ? "12" : props.size;
     this.disabled = props.disabled ? true : false;
@@ -35,7 +36,7 @@ export default class WOTTextFeild extends Component {
           name={this.props.name}
           component={TextField}
           inputProps={{ formControl: true }}
-          type="text"
+          type={this.type}
           label={this.props.label}
           disabled={this.disabled}
           variant={this.variant}

@@ -23,6 +23,7 @@ export default function WOTDatePicker(props) {
       variant="outlined"
       onChange={onChange}
       value={value === "" ? null : value}
+      maxDate={new Date()}
     />
   );
 }

@@ -1,56 +1,72 @@
-import React, { Component } from "react";
+import React, { Component, Fragment } from "react";
 import SignaturePad from "react-signature-canvas";
-
-import styles from "./../css/signature.css";
-import WOTAppBar from "./WOTAppBar";
-import { Grid } from "@material-ui/core";
+import { Grid, Button } from "@material-ui/core";
+import sizes from "./../utils/sizes.json";
+import { texts } from "../data/WOTApplicationTexts.js";
+import { ValidationMsg } from "../utils/ComponentUtils.js";
 
 class WOTSignature extends Component {
   constructor(props) {
     super(props);
     this.size = props.size == null ? "12" : props.size;
+    this.state = {
+      validationMsg: null
+    };
   }
-  size = "12";
-  state = { trimmedDataURL: null };
-  sigPad = {};
-  clear = () => {
-    this.sigPad.clear();
-  };
-  trim = () => {
-    this.setState({
-      trimmedDataURL: this.sigPad.getTrimmedCanvas().toDataURL("image/png")
-    });
-  };
-  render() {
-    let { trimmedDataURL } = this.state;
-    return (
-      <Grid
-        item
-        xs={sizes[this.size].xs}
-        sm={sizes[this.size].sm}
-        md={sizes[this.size].md}
-        lg={sizes[this.size].lg}
-        xl={sizes[this.size].xl}
-        item
-      >
-        <WOTAppBar>"Signature Header"</WOTAppBar>
 
-        <SignaturePad
-          canvasProps={{ width: 900, height: 200, className: "sig-canvas" }}
-          ref={ref => {
-            this.sigPad = ref;
-          }}
-        />
-        <button className={styles.buttons} onClick={this.clear}>
-          Clear
-        </button>
-        <button className={styles.buttons} onClick={this.trim}>
-          Trim
-        </button>
-        {trimmedDataURL ? (
-          <img className={styles.sigImage} src={trimmedDataURL} />
-        ) : null}
-      </Grid>
+  signature = {};
+
+  clear = () => {
+    console.log("here");
+    this.setState({ validationMsg: null });
+    this.signature.clear();
+  };
+
+  handleEnd = () => {
+    let data = this.signature.toDataURL();
+    console.log(data.length);
+    if (data.length > 10000) {
+      console.log("the signature is too big");
+      this.setState({ validationMsg: "the signature is too big" });
+    } else {
+      this.setState({ validationMsg: null });
+      this.props.onDraw(data);
+    }
+  };
+
+  render() {
+    return (
+      <Fragment>
+        <Grid
+          item
+          xs={sizes[this.size].xs}
+          sm={sizes[this.size].sm}
+          md={sizes[this.size].md}
+          lg={sizes[this.size].lg}
+          xl={sizes[this.size].xl}
+        >
+          <SignaturePad
+            canvasProps={{
+              style: {
+                backgroundColor: "#e0e0e0",
+                width: "480px",
+                height: "96px",
+                marginRight: "-8px"
+              }
+            }}
+            ref={ref => {
+              this.signature = ref;
+            }}
+            onEnd={this.handleEnd}
+          />
+          <ValidationMsg msg={this.state.validationMsg}></ValidationMsg>
+        </Grid>
+        <Grid item size="6" style={{ marginTop: 16 }}>
+          <Button type="button" variant="contained" onClick={this.clear}>
+            {texts.clearSignature}
+          </Button>
+        </Grid>
+      </Fragment>
     );
   }
 }

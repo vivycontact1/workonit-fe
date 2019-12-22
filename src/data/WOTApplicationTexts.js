@@ -59,7 +59,7 @@ export const texts = {
   //radio
   healthFundCashierName: "שם הקופה",
   healthFundCashierGeneral: "כללית",
-  healthFundCashierMaccabi: "כללית",
+  healthFundCashierMaccabi: "מכבי",
   healthFundCashierUnited: "מאוחדת",
   healthFundCashierNational: "לאומית",
   //Section 3 - nested inside employee
@@ -69,7 +69,7 @@ export const texts = {
   //name
   //idNumber
   //birth_date
-  custodyCheckBox: "תאריך לידה",
+  custodyCheckBox: "הילד נמצא בחזקתי",
   allowanceCheckBox: "אני מקבל/ת בגינו/ה קצבת ילדים מביטוח לאומי",
   //Section 4 - nested inside employee
   sectionEmployerIncome: "ד. פרטים על הכנסותיי ממעביד זה",
@@ -148,6 +148,8 @@ export const texts = {
  על כל שינוי שיחול בפרטים שמילאת בטופס, יש להודיע למעביד עד שבוע ימים מתאריך השינוי, ע"י מילוי טופס חדש במערכת זו או בכל אמצעי שהמעביד מאפשר.`,
 
   sectionTaxExemption: "ח. אני מבקש/ת פטור או זיכוי ממס מהסיבות הבאות",
+  sectionTaxExemptionNotApplicableMsg:
+    " לא ניתן לבקש פטור או זיכוי ממס משום שסימנת בפרק ה' שהינך מקבל/ת נקודות זיכוי ומדרגות מס בהכנסה אחרת ועל כן איך זכאי/ת להם כנגד הכנסה זו.",
   residentOfIsraelExemption: "1. אני תושב/ת ישראל",
   permanentBlindExemption: "2. אני נכה 100% / עיוור/ת לצמיתות",
   //If permanentBlind is selected, below messages are shown
@@ -185,6 +187,7 @@ export const texts = {
     "ניתן לסמן וי רק אם ציינת בפרק ב' שהינך נשוי/אה.",
   spouseWithoutIncomeNote:
     'רק אם העובד/ת או בן/בת הזוג הגיע/ה לגיל פרישה או שהוא/היא נכה או עיוור/ת עפ"י סעיף 9(5) לפקודה.',
+  spouseWithoutIncomeMsg: `אישור נכה או עיוור בגין העובד/ת ו/או בן/בת הזוג`,
   singleParentExemption: "6. אני הורה במשפחה חד הורית החי בנפרד",
   //below validation if child is not filled
   singleParentValidation:
@@ -219,12 +222,11 @@ export const texts = {
   //If no validation
   childrenNotInPossessionProofMsg: "צילום פסק דין המחייב בתשלום מזונות",
   //attachFiles goes here
-  inCapacitatedChildExemption:
+  disabledChildExemption:
     "11. אני הורה לילד נטול יכולת שטרם מלאו לו 19 שנים, בגינו אני מקבל/ת גמלת ילד נכה מהמוסד לביטוח לאומי.",
-  inCapacitatedChildNote:
+  disabledChildNote:
     "בן זוגי אינו מקבל נקודות זיכוי אלה. לילדי, בגינו אני מבקש את נקודות הזיכוי, אין הכנסות בשנה הנוכחית.",
-  incapacitatedChildProofMsg:
-    "אישור גמלת ילד נכה מהמוסד לביטוח לאומי לשנה נוכחית",
+  disabledChildProofMsg: "אישור גמלת ילד נכה מהמוסד לביטוח לאומי לשנה נוכחית",
   //attachFiles goes here
   formerSpousesExemption: "12. בגין מזונות לבן/בת זוגי לשעבר.",
   formerSpousesNote: ' ימולא ע"י מי שנישא בשנית.',
@@ -272,6 +274,7 @@ export const texts = {
   other: "אחר",
   //fields
   // monthlyIncome - monthlyIncome: "הכנסה חודשית",
+  salaryProofMsg: "צילום תלוש שכר",
   monthlyIncomeNote: "לפי התלושים",
   taxDeducted: "המס שנוכה",
   taxDeductedNote: "לפי התלושים",
@@ -280,4 +283,13 @@ export const texts = {
   //attachFiles goes here
   sectionDisclaimer: "י. הצהרה",
   clearSignature: "נקה",
+  onlyMarriedMsg: "חלק זה רלוונטי רק אם הינך נשוי/אה",
+  //validation messages
+  spouseSalariedValidation: "please check atleast one option below",
+  //exemption extra
+  immigrant_or_returning_resident_since: "מתאריך",
+  immigrant_or_returning_resident_no_income_until_title:
+    "לא הייתה לי הכנסה בישראל מתחילת שנת המס הנוכחית עד תאריך",
+  blindAdditionalIncomeCautionMsg: `מכיוון שלא סימנת בפרק ה' כי "אין לי הכנסות אחרות לרבות מלגות", עליך לפנות לפקיד השומה לצורך עריכת תיאום מס.
+    אם יש לך אישור לתיאום מס מפקיד השומה, תוכל לצרף אותו בחלק ט' של הטופס.`
 };
