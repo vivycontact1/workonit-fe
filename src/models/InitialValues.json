@@ -80,5 +80,6 @@
       }
     },
     "is_additional_income": "false"
-  }
+  },
+  "exemptionreasons": {}
 }

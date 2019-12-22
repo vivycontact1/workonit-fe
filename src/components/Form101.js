@@ -104,13 +104,7 @@ const childNotInCustody = children => {
   //child not in custody
   if (children) {
     for (var key in children) {
-      if (
-        children[key] &&
-        (children[key].name ||
-          children[key].birth_date ||
-          children[key].idNumber) &&
-        !children[key].custody
-      ) {
+      if (!children[key].custody) {
         return true;
       }
     }
@@ -192,6 +186,8 @@ class Form101 extends Component {
     const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
     await sleep(300);
     window.alert(JSON.stringify(values, 0, 2));
+
+    //let data = this.getPostData(values);
     //set values from file uploads
     if (this.attachments) {
       let attachments = this.attachments;
@@ -209,6 +205,41 @@ class Form101 extends Component {
       }
     }
     window.alert(JSON.stringify(values, 0, 2));
+  };
+
+  getPostData = values => {
+    let employee = {};
+    employee = values.employee;
+    debugger;
+    if (values.exemptionreasons) {
+      employee.exemption.reasons = [];
+      for (var key in values.exemptionreasons) {
+        if (key) {
+          employee.exemption.reasons.push(values.exemptionreasons[key]);
+        }
+      }
+    } else {
+      employee.exemption.reasons = null;
+    }
+
+    //attachments
+    if (this.attachments) {
+      let attachments = this.attachments;
+      if (attachments["id"]) {
+        //values.employee.id.attachment.type = attachments["id"].type;
+        values.employee.id.attachment.file_name = attachments["id"].file_name;
+        values.employee.id.attachment.signed_object =
+          attachments["id"].signed_object;
+        delete attachments["id"];
+      }
+      for (var key in attachments) {
+        if (attachments.hasOwnProperty(key)) {
+          values.employee.exemption.attachments.push(attachments[key]);
+        }
+      }
+    }
+    window.alert(employee);
+    return employee;
   };
 
   onChange = async values => {
@@ -257,7 +288,8 @@ class Form101 extends Component {
                 year: this.currentYear.toString(),
                 employer: this.state.employer,
                 employee: initialValues.employee,
-                forceAdditionalIncome: false
+                forceAdditionalIncome: false,
+                exemptionreasons: initialValues.exemptionreasons
               }}
               validate={this.validate}
               render={({
@@ -339,7 +371,6 @@ class Form101 extends Component {
                       size="6"
                       name="employee.id.number"
                       label={texts.idNumber}
-                      type="number"
                       required
                     />
                     <WOTGrid size="6">
@@ -852,7 +883,7 @@ class Form101 extends Component {
                           <WOTCheckBox
                             size="12"
                             label={texts.residentOfIsraelExemption}
-                            name="employee.exemption.reasons.ISRAELI_RESIDENCE"
+                            name="exemptionreasons.ISRAELI_RESIDENCE"
                             disabled
                           />
                         )}
@@ -862,10 +893,9 @@ class Form101 extends Component {
                         <WOTCheckBox
                           size="12"
                           label={texts.permanentBlindExemption}
-                          name="employee.exemption.reasons.PERMANENT_DISABILITY"
+                          name="exemptionreasons.PERMANENT_DISABILITY"
                         />
-                        {values.employee.exemption.reasons
-                          .PERMANENT_DISABILITY ? (
+                        {values.exemptionreasons.PERMANENT_DISABILITY ? (
                           <WOTGrid>
                             <Typography variant="body2" color="textPrimary">
                               {texts.blindCertificateIssuedAfter}
@@ -882,6 +912,7 @@ class Form101 extends Component {
                                 title={texts.blindAdditionalIncomeCautionMsg}
                               />
                             ) : null}
+                            |
                           </WOTGrid>
                         ) : null}
                       </WOTBoxWrapper>
@@ -890,10 +921,9 @@ class Form101 extends Component {
                         <WOTCheckBox
                           size="12"
                           label={texts.residentOfEzraExemption}
-                          name="employee.exemption.reasons.CREDITED_SETTLEMENT"
+                          name="exemptionreasons.CREDITED_SETTLEMENT"
                         />
-                        {values.employee.exemption.reasons
-                          .CREDITED_SETTLEMENT ? (
+                        {values.exemptionreasons.CREDITED_SETTLEMENT ? (
                           <Grid container>
                             {}
                             <WOTDate
@@ -931,9 +961,9 @@ class Form101 extends Component {
                         <WOTCheckBox
                           size="12"
                           label={texts.newImmigrantOrResidentExemption}
-                          name="employee.exemption.reasons.IMMIGRANT_OR_RETURNING_RESIDENT"
+                          name="exemptionreasons.IMMIGRANT_OR_RETURNING_RESIDENT"
                         />
-                        {values.employee.exemption.reasons
+                        {values.exemptionreasons
                           .IMMIGRANT_OR_RETURNING_RESIDENT ? (
                           <Grid container>
                             <WOTRadioGroup size="4" label={texts.gender}>
@@ -984,20 +1014,19 @@ class Form101 extends Component {
 
                       <WOTBoxWrapper>
                         {values.employee.marital_status !== "MARRIED"
-                          ? (values.employee.exemption.reasons.SPOUSE_WITHOUT_INCOME = false)
+                          ? (values.exemptionreasons.SPOUSE_WITHOUT_INCOME = false)
                           : null}
                         {/*5 */}
                         <WOTCheckBox
                           size="12"
                           label={texts.spouseWithoutIncomeExemption}
-                          name="employee.exemption.reasons.SPOUSE_WITHOUT_INCOME"
+                          name="exemptionreasons.SPOUSE_WITHOUT_INCOME"
                           note={texts.spouseWithoutIncomeNote}
                           disabled={
                             values.employee.marital_status !== "MARRIED"
                           }
                         />
-                        {values.employee.exemption.reasons
-                          .SPOUSE_WITHOUT_INCOME ? (
+                        {values.exemptionreasons.SPOUSE_WITHOUT_INCOME ? (
                           <Grid container>
                             <WOTGrid>
                               <Typography
@@ -1024,13 +1053,13 @@ class Form101 extends Component {
                             '"allowance":true'
                           )
                         )
-                          ? (values.employee.exemption.reasons.SEPARATED_SINGLE_PARENT = false)
+                          ? (values.exemptionreasons.SEPARATED_SINGLE_PARENT = false)
                           : null}
                         {/*6 */}
                         <WOTCheckBox
                           size="12"
                           label={texts.singleParentExemption}
-                          name="employee.exemption.reasons.SEPARATED_SINGLE_PARENT"
+                          name="exemptionreasons.SEPARATED_SINGLE_PARENT"
                           note={texts.singleParentNote}
                           disabled={
                             values.employee.marital_status === "MARRIED" ||
@@ -1048,7 +1077,7 @@ class Form101 extends Component {
                           {(this.isValidParent = validParent(values.children))}
 
                           {
-                            (values.employee.exemption.reasons.CHILDREN_IN_MY_CUSTODY =
+                            (values.exemptionreasons.CHILDREN_IN_MY_CUSTODY =
                               !this.isValidParent ||
                               !(
                                 (values.employee.gender === "FEMALE" &&
@@ -1060,7 +1089,7 @@ class Form101 extends Component {
                                   ).includes('"allowance":true'))
                               )
                                 ? false
-                                : values.employee.exemption.reasons
+                                : values.exemptionreasons
                                     .CHILDREN_IN_MY_CUSTODY)
                           }
                         </Fragment>
@@ -1068,7 +1097,7 @@ class Form101 extends Component {
                         <WOTCheckBox
                           size="12"
                           label={texts.childrenExemption}
-                          name="employee.exemption.reasons.CHILDREN_IN_MY_CUSTODY"
+                          name="exemptionreasons.CHILDREN_IN_MY_CUSTODY"
                           note={texts.childrenNote}
                           disabled={
                             !this.isValidParent ||
@@ -1083,10 +1112,8 @@ class Form101 extends Component {
                           }
                         />
 
-                        {values.employee.exemption.reasons
-                          .SEPARATED_SINGLE_PARENT &&
-                        !values.employee.exemption.reasons
-                          .CHILDREN_IN_MY_CUSTODY ? (
+                        {values.exemptionreasons.SEPARATED_SINGLE_PARENT &&
+                        !values.exemptionreasons.CHILDREN_IN_MY_CUSTODY ? (
                           <Typography variant="body2" color="error">
                             {texts.singleParentExemption}
                           </Typography>
@@ -1101,7 +1128,7 @@ class Form101 extends Component {
                           }
 
                           {
-                            (values.employee.exemption.reasons.MY_TODDLERS =
+                            (values.exemptionreasons.MY_TODDLERS =
                               !this.isValidParent ||
                               !(
                                 (values.employee.gender === "MALE" &&
@@ -1113,14 +1140,14 @@ class Form101 extends Component {
                                   this.isChildNotInCustody)
                               )
                                 ? false
-                                : values.employee.exemption.reasons.MY_TODDLERS)
+                                : values.exemptionreasons.MY_TODDLERS)
                           }
                         </Fragment>
                         {/*8 */}
                         <WOTCheckBox
                           size="12"
                           label={texts.toddlerChildrenExemption}
-                          name="employee.exemption.reasons.MY_TODDLERS"
+                          name="exemptionreasons.MY_TODDLERS"
                           note={texts.toddlerChildrenNote}
                           disabled={
                             !this.isValidParent ||
@@ -1138,28 +1165,26 @@ class Form101 extends Component {
                         {/*9 */}
                         <Fragment>
                           {
-                            (values.employee.exemption.reasons.SINGLE_PARENT =
+                            (values.exemptionreasons.SINGLE_PARENT =
                               !this.isValidParent ||
                               !(
-                                values.employee.exemption.reasons
+                                values.exemptionreasons
                                   .CHILDREN_IN_MY_CUSTODY ||
-                                values.employee.exemption.reasons.MY_TODDLERS
+                                values.exemptionreasons.MY_TODDLERS
                               )
                                 ? false
-                                : values.employee.exemption.reasons
-                                    .SINGLE_PARENT)
+                                : values.exemptionreasons.SINGLE_PARENT)
                           }
                         </Fragment>
                         <WOTCheckBox
                           size="12"
                           label={texts.singleParentToChildrenExemption}
-                          name="employee.exemption.reasons.SINGLE_PARENT"
+                          name="exemptionreasons.SINGLE_PARENT"
                           disabled={
                             !this.isValidParent ||
                             !(
-                              values.employee.exemption.reasons
-                                .CHILDREN_IN_MY_CUSTODY ||
-                              values.employee.exemption.reasons.MY_TODDLERS
+                              values.exemptionreasons.CHILDREN_IN_MY_CUSTODY ||
+                              values.exemptionreasons.MY_TODDLERS
                             )
                           }
                         />
@@ -1169,14 +1194,14 @@ class Form101 extends Component {
                         <WOTCheckBox
                           size="12"
                           label={texts.childrenNotInPossessionExemption}
-                          name="employee.exemption.reasons.CHILD_SUPPORT"
+                          name="exemptionreasons.CHILD_SUPPORT"
                           note={texts.childrenNotInPossessionNote}
                           disabled={
                             !this.isValidParent || !this.isChildNotInCustody
                           }
                         />
                         <Fragment>
-                          {values.employee.exemption.reasons.CHILD_SUPPORT ? (
+                          {values.exemptionreasons.CHILD_SUPPORT ? (
                             <Fragment>
                               <Typography variant="body2" color="textPrimary">
                                 {texts.childrenNotInPossessionProofMsg}
@@ -1195,23 +1220,21 @@ class Form101 extends Component {
                         {/*11 */}
                         <Fragment>
                           {
-                            (values.employee.exemption.reasons.DISABLED_CHILDREN = this
+                            (values.exemptionreasons.DISABLED_CHILDREN = this
                               .isValidParent
-                              ? values.employee.exemption.reasons
-                                  .DISABLED_CHILDREN
+                              ? values.exemptionreasons.DISABLED_CHILDREN
                               : false)
                           }
                         </Fragment>
                         <WOTCheckBox
                           size="12"
                           label={texts.disabledChildExemption}
-                          name="employee.exemption.reasons.DISABLED_CHILDREN"
+                          name="exemptionreasons.DISABLED_CHILDREN"
                           note={texts.disabledChildNote}
                           disabled={!this.isValidParent}
                         />
                         <Fragment>
-                          {values.employee.exemption.reasons
-                            .DISABLED_CHILDREN ? (
+                          {values.exemptionreasons.DISABLED_CHILDREN ? (
                             <Fragment>
                               <Typography variant="body2" color="textPrimary">
                                 {texts.disabledChildProofMsg}
@@ -1229,23 +1252,23 @@ class Form101 extends Component {
                         {/*12 */}
                         <Fragment>
                           {
-                            (values.employee.exemption.reasons.ALIMONY =
+                            (values.exemptionreasons.ALIMONY =
                               values.employee.marital_status === "MARRIED"
-                                ? values.employee.exemption.reasons.ALIMONY
+                                ? values.exemptionreasons.ALIMONY
                                 : false)
                           }
                         </Fragment>
                         <WOTCheckBox
                           size="12"
                           label={texts.formerSpousesExemption}
-                          name="employee.exemption.reasons.ALIMONY"
+                          name="exemptionreasons.ALIMONY"
                           note={texts.formerSpousesNote}
                           disabled={
                             values.employee.marital_status !== "MARRIED"
                           }
                         />
                         <Fragment>
-                          {values.employee.exemption.reasons.ALIMONY ? (
+                          {values.exemptionreasons.ALIMONY ? (
                             <Fragment>
                               <Typography variant="body2" color="textPrimary">
                                 {texts.formerSpousePaymentProofMsg}
@@ -1274,7 +1297,7 @@ class Form101 extends Component {
                         <WOTCheckBox
                           size="12"
                           label={texts.marriageAgeLessExemption}
-                          name="employee.exemption.reasons.YOUNG_AGE"
+                          name="exemptionreasons.YOUNG_AGE"
                           disabled={!this.isYoungAge}
                         />
                       </WOTBoxWrapper>
@@ -1283,11 +1306,10 @@ class Form101 extends Component {
                         <WOTCheckBox
                           size="12"
                           label={texts.dischargedSoldierExemption}
-                          name="employee.exemption.reasons.DISCHARGED_SERVICE"
+                          name="exemptionreasons.DISCHARGED_SERVICE"
                         />
                         <Fragment>
-                          {values.employee.exemption.reasons
-                            .DISCHARGED_SERVICE ? (
+                          {values.exemptionreasons.DISCHARGED_SERVICE ? (
                             <Grid container>
                               <WOTDate
                                 size="4"
@@ -1320,11 +1342,10 @@ class Form101 extends Component {
                         <WOTCheckBox
                           size="12"
                           label={texts.studiesExemption}
-                          name="employee.exemption.reasons.GRADUATED_STUDIES"
+                          name="exemptionreasons.GRADUATED_STUDIES"
                         />
                         <Fragment>
-                          {values.employee.exemption.reasons
-                            .GRADUATED_STUDIES ? (
+                          {values.exemptionreasons.GRADUATED_STUDIES ? (
                             <Fragment>
                               <Typography variant="body2" color="textPrimary">
                                 {texts.statementOnForm119}
