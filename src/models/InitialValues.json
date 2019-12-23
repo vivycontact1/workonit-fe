@@ -59,13 +59,6 @@
     },
     "exemption": {
       "reasons": [],
-      "settlement_since": "",
-      "settlement": "",
-      "immigrant_or_returning_resident": false,
-      "immigrant_or_returning_resident_since": "",
-      "immigrant_or_returning_resident_no_income_until": "",
-      "start_service": "",
-      "end_service": "",
       "attachments": []
     },
     "tax_coordination": {

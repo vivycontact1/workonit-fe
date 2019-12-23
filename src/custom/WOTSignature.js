@@ -59,7 +59,7 @@ class WOTSignature extends Component {
             }}
             onEnd={this.handleEnd}
           />
-          <ValidationMsg msg={this.state.validationMsg}></ValidationMsg>
+          <ValidationMsg msg={this.state.validationMsg} />
         </Grid>
         <Grid item size="6" style={{ marginTop: 16 }}>
           <Button type="button" variant="contained" onClick={this.clear}>

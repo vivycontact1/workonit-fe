@@ -36,6 +36,7 @@ import WOTFileUpload from "../custom/WOTFileUpload.js";
 import { validateEmail } from "../utils/Constants.js";
 import RestService from "../services/RestService.js";
 import WOTSignature from "../custom/WOTSignature.js";
+import { isError } from "util";
 
 const uuid = window.location.pathname.split("form101/").pop();
 
@@ -117,7 +118,8 @@ class Form101 extends Component {
     super(props);
     this.state = {
       attachments: null,
-      employer: null
+      employer: null,
+      errors: { employee: null }
     };
     this.restService = new RestService();
     this.signature = null;
@@ -182,7 +184,25 @@ class Form101 extends Component {
     this.attachments[type] = fileObject;
   }
 
+  validateSubmit = values => {
+    let isError = false;
+    const errors = { employee: {} };
+    if (!values.employee.gender) {
+      errors.employee["gender"] = "Required";
+      isError = true;
+    }
+    if (!values.employee.marital_status) {
+      errors.employee["marital_status"] = "Required";
+      isError = true;
+    }
+    this.setState({ errors: errors });
+    return isError;
+  };
+
   onSubmit = async values => {
+    if (this.validateSubmit(values)) {
+      return;
+    }
     const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
     await sleep(300);
     window.alert(JSON.stringify(values, 0, 2));
@@ -195,7 +215,6 @@ class Form101 extends Component {
   getPostData = values => {
     let employee = {};
     employee = values.employee;
-    debugger;
     //exemption reasons
     let reasons = values.exemptionreasons;
     if (reasons) {
@@ -205,6 +224,37 @@ class Form101 extends Component {
       }
     } else {
       employee.exemption.reasons = null;
+    }
+
+    //other exemption fields
+    if (!values.exemptionreasons.CREDITED_SETTLEMENT) {
+      if (employee.exemption.settlement_since) {
+        delete employee.exemption.settlement_since;
+      }
+      if (employee.exemption.settlement) {
+        delete employee.exemption.settlement;
+      }
+    }
+
+    if (!values.exemptionreasons.IMMIGRANT_OR_RETURNING_RESIDENT) {
+      if (employee.exemption.immigrant_or_returning_resident) {
+        delete employee.exemption.immigrant_or_returning_resident;
+      }
+      if (employee.exemption.immigrant_or_returning_resident_since) {
+        delete employee.exemption.immigrant_or_returning_resident_since;
+      }
+      if (employee.exemption.immigrant_or_returning_resident_no_income_until) {
+        delete employee.exemption
+          .immigrant_or_returning_resident_no_income_until;
+      }
+    }
+    if (!values.exemptionreasons.DISCHARGED_SERVICE) {
+      if (employee.exemption.start_service) {
+        delete employee.exemption.start_service;
+      }
+      if (employee.exemption.end_service) {
+        delete employee.exemption.end_service;
+      }
     }
 
     //attachments
@@ -225,12 +275,6 @@ class Form101 extends Component {
     }
     window.alert(employee);
     return employee;
-  };
-
-  onChange = async values => {
-    values.employee.id.attachment.type = this.state.idAttachment.type;
-    values.employee.id.attachment.file_name = this.state.idAttachment.file_name;
-    values.employee.id.attachment.signed_object = this.state.idAttachment.signed_object;
   };
 
   validate = values => {
@@ -286,7 +330,8 @@ class Form101 extends Component {
                 },
                 submitting,
                 pristine,
-                values
+                values,
+                errors
               }) => (
                 <form onSubmit={handleSubmit} noValidate>
                   <WOTSection title={texts.mainHeader}>
@@ -420,7 +465,15 @@ class Form101 extends Component {
                       required={true}
                       validator={validateEmail}
                     />
-                    <WOTRadioGroup size="3" label={texts.gender}>
+                    <WOTRadioGroup
+                      size="3"
+                      label={texts.gender}
+                      validationMsg={
+                        this.state.errors.employee
+                          ? this.state.errors.employee.gender
+                          : null
+                      }
+                    >
                       <WOTRadioButton
                         label={texts.male}
                         name="employee.gender"
@@ -432,7 +485,15 @@ class Form101 extends Component {
                         value="FEMALE"
                       />
                     </WOTRadioGroup>
-                    <WOTRadioGroup size="3" label={texts.maritalStatus}>
+                    <WOTRadioGroup
+                      size="3"
+                      label={texts.maritalStatus}
+                      validationMsg={
+                        this.state.errors.employee
+                          ? this.state.errors.employee.marital_status
+                          : null
+                      }
+                    >
                       <WOTRadioButton
                         label={texts.single}
                         name="employee.marital_status"
@@ -919,13 +980,13 @@ class Form101 extends Component {
                             {}
                             <WOTDate
                               size="4"
-                              name="employee.exemption.settlement_since"
+                              name="others.settlement_since"
                               label="{texts.settlementsince}"
                               required={true}
                             />
                             <WOTSelect
                               size="3"
-                              name="employer.exemption.settlement"
+                              name="others.settlement"
                               label={texts.settlement}
                               data={appData.credited_settlements}
                               required={true}
@@ -960,19 +1021,19 @@ class Form101 extends Component {
                             <WOTRadioGroup size="4" label={texts.gender}>
                               <WOTRadioButton
                                 label={texts.newImmigrant}
-                                name="employee.exemption.immigrant_or_returning_resident"
+                                name="others.immigrant_or_returning_resident"
                                 value="true"
                               />
                               <WOTRadioButton
                                 label={texts.resident}
-                                name="employee.exemption.immigrant_or_returning_resident"
+                                name="others.immigrant_or_returning_resident"
                                 value="false"
                               />
                             </WOTRadioGroup>
 
                             <WOTDate
                               size="4"
-                              name="employee.exemption.immigrant_or_returning_resident_since"
+                              name="others.immigrant_or_returning_resident_since"
                               label={
                                 texts.immigrant_or_returning_resident_since
                               }
@@ -991,7 +1052,7 @@ class Form101 extends Component {
                             </WOTGrid>
                             <WOTGrid size="12">
                               <WOTDate
-                                name="employee.exemption.immigrant_or_returning_resident_no_income_until"
+                                name="others.immigrant_or_returning_resident_no_income_until"
                                 label={
                                   texts.immigrant_or_returning_resident_no_income_until_title
                                 }
@@ -1304,13 +1365,13 @@ class Form101 extends Component {
                             <Grid container>
                               <WOTDate
                                 size="4"
-                                name="employee.exemption.start_service"
+                                name="others.start_service"
                                 label={texts.dateOfCommencement}
                                 required={true}
                               />
                               <WOTDate
                                 size="4"
-                                name="employee.exemption.end_service"
+                                name="others.end_service"
                                 label={texts.serviceEndDate}
                                 required={true}
                               />
