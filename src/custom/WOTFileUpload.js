@@ -154,6 +154,12 @@ class WOTFileUpload extends Component {
           console.log("Upload error. HTTP error/status code=", error.message);
         }
       });
+    //temporary and will be removed when actual deletion is implemented
+    this.setState({
+      uploading: false,
+      displayName: null,
+      fileObj: { type: null, file_name: null, signed_object: null }
+    });
     this.props.action(this.props.type, this.state.fileObj);
   };
 

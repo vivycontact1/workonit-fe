@@ -173,9 +173,9 @@ class Form101 extends Component {
   };
 
   setAdditionalIncome = (event, values) => {
-    values.employee.is_additional_income = event.target.checked
+    values.is_additional_income = event.target.checked
       ? "true"
-      : values.employee.is_additional_income;
+      : values.is_additional_income;
   };
 
   uploadHandler(type, fileObject) {
@@ -187,23 +187,8 @@ class Form101 extends Component {
     await sleep(300);
     window.alert(JSON.stringify(values, 0, 2));
 
-    //let data = this.getPostData(values);
+    let data = this.getPostData(values);
     //set values from file uploads
-    if (this.attachments) {
-      let attachments = this.attachments;
-      if (attachments["id"]) {
-        //values.employee.id.attachment.type = attachments["id"].type;
-        values.employee.id.attachment.file_name = attachments["id"].file_name;
-        values.employee.id.attachment.signed_object =
-          attachments["id"].signed_object;
-        delete attachments["id"];
-      }
-      for (var key in attachments) {
-        if (attachments.hasOwnProperty(key)) {
-          values.employee.exemption.attachments.push(attachments[key]);
-        }
-      }
-    }
     window.alert(JSON.stringify(values, 0, 2));
   };
 
@@ -211,12 +196,12 @@ class Form101 extends Component {
     let employee = {};
     employee = values.employee;
     debugger;
-    if (values.exemptionreasons) {
+    //exemption reasons
+    let reasons = values.exemptionreasons;
+    if (reasons) {
       employee.exemption.reasons = [];
-      for (var key in values.exemptionreasons) {
-        if (key) {
-          employee.exemption.reasons.push(values.exemptionreasons[key]);
-        }
+      for (var r in reasons) {
+        if (reasons[r]) employee.exemption.reasons.push(r);
       }
     } else {
       employee.exemption.reasons = null;
@@ -288,8 +273,9 @@ class Form101 extends Component {
                 year: this.currentYear.toString(),
                 employer: this.state.employer,
                 employee: initialValues.employee,
-                forceAdditionalIncome: false,
-                exemptionreasons: initialValues.exemptionreasons
+                exemptionreasons: initialValues.exemptionreasons,
+                is_additional_income: initialValues.is_additional_income,
+                additional_employers: initialValues.additional_employers
               }}
               validate={this.validate}
               render={({
@@ -371,6 +357,7 @@ class Form101 extends Component {
                       size="6"
                       name="employee.id.number"
                       label={texts.idNumber}
+                      type="number"
                       required
                     />
                     <WOTGrid size="6">
@@ -507,16 +494,20 @@ class Form101 extends Component {
                     <WOTRadioGroup size="2" label={texts.healthFund}>
                       <WOTRadioButton
                         label={texts.yes}
-                        name="employee.hmo_member"
+                        name="is_health_fund"
                         value="true"
                       />
                       <WOTRadioButton
                         label={texts.no}
-                        name="employee.hmo_member"
+                        name="is_health_fund"
                         value="false"
+                        onClick={event => {
+                          if (event.target.checked) {
+                            values.employee.health_fund = null;
+                          }
+                        }}
                       />
-                      {values.employee &&
-                      values.employee.hmo_member === "true" ? (
+                      {values.employee && values.is_health_fund === "true" ? (
                         <WOTRadioGroup label={texts.healthFundCashierName}>
                           <WOTRadioButton
                             label={texts.healthFundCashierGeneral}
@@ -565,6 +556,7 @@ class Form101 extends Component {
                               size="4"
                               name={`${name}.idNumber`}
                               label={texts.idNumber}
+                              type="number"
                               required
                             />
                             <WOTDate
@@ -675,8 +667,8 @@ class Form101 extends Component {
                         <WOTRadioButton
                           size="12"
                           label={texts.noOtherIncome}
-                          name="employee.is_additional_income"
-                          value="false"
+                          name="is_additional_income"
+                          value={"false"}
                           disabled={
                             values.employee.current_employer_income
                               .additional_income
@@ -685,12 +677,12 @@ class Form101 extends Component {
                         <WOTRadioButton
                           size="12"
                           label={texts.additionalIncomeAsBelow}
-                          name="employee.is_additional_income"
+                          name="is_additional_income"
                           value="true"
                         />
                       </WOTRadioGroup>
                     </Grid>
-                    {values.employee.is_additional_income === "true" ? (
+                    {values.is_additional_income === "true" ? (
                       <Grid container>
                         <WOTGrid item size="12">
                           <FormLabel component="legend">
@@ -795,6 +787,7 @@ class Form101 extends Component {
                           size="6"
                           name="employee.spouse.id_number"
                           label={texts.idNumber}
+                          type="number"
                           required
                         />
                       </WOTGrid>
@@ -883,7 +876,7 @@ class Form101 extends Component {
                           <WOTCheckBox
                             size="12"
                             label={texts.residentOfIsraelExemption}
-                            name="exemptionreasons.ISRAELI_RESIDENCE"
+                            name="others.ISRAELI_RESIDENCE"
                             disabled
                           />
                         )}
@@ -905,14 +898,12 @@ class Form101 extends Component {
                               type="DISABILITY_CONFIRMATION"
                               action={this.uploadHandler}
                             />
-                            {values.employee.is_additional_income !==
-                            "false" ? (
+                            {values.is_additional_income !== "false" ? (
                               <WOTMessage
                                 type="error"
                                 title={texts.blindAdditionalIncomeCautionMsg}
                               />
                             ) : null}
-                            |
                           </WOTGrid>
                         ) : null}
                       </WOTBoxWrapper>
@@ -1412,7 +1403,7 @@ class Form101 extends Component {
                     <FieldArray name="additional_employers">
                       {({ fields }) =>
                         fields.map((name, index) => (
-                          <Fragment>
+                          <Fragment key={name}>
                             {values.employee.tax_coordination ===
                             "ADDITIONAL_JOBS_SALARY_INCOME" ? (
                               <Grid
@@ -1475,14 +1466,14 @@ class Form101 extends Component {
                                 <WOTTextFeild
                                   size="4"
                                   name={`${name}.total_monthly_salary`}
-                                  label={texts.idNumber}
+                                  label={texts.monthlyIncome}
                                   type="number"
                                   required
                                 />
                                 <WOTTextFeild
                                   size="4"
                                   name={`${name}.deducted_tax`}
-                                  label={texts.idNumber}
+                                  label={texts.taxDeducted}
                                   type="number"
                                   required
                                 />
@@ -1495,7 +1486,7 @@ class Form101 extends Component {
                                   </Typography>
                                   <WOTFileUpload
                                     uuid={uuid}
-                                    type={"AddtionalEmployer" + index}
+                                    type={"AdditionalEmployer" + index}
                                     action={this.uploadHandler}
                                   />
                                 </WOTGrid>
