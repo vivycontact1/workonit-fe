@@ -2,7 +2,6 @@ import React from "react";
 import { Grid, FormLabel, RadioGroup, FormControl } from "@material-ui/core";
 import sizes from "./../utils/sizes.json";
 import { ValidationMsg } from "../utils/ComponentUtils.js";
-import { nullableTypeAnnotation } from "@babel/types";
 
 export default function WOTRadioGroup(props) {
   var size = props.size == null ? "12" : props.size;

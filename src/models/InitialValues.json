@@ -20,6 +20,7 @@
       "house_number": "",
       "zip_code": ""
     },
+    "children": [],
     "phone": null,
     "mobile": null,
     "email": null,
@@ -72,5 +73,6 @@
   "is_additional_income": "false",
   "is_health_fund": "false",
   "exemptionreasons": {},
-  "additional_employers": []
+  "additional_employers": [],
+  "others": {}
 }

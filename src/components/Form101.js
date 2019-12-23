@@ -36,11 +36,14 @@ import WOTFileUpload from "../custom/WOTFileUpload.js";
 import { validateEmail } from "../utils/Constants.js";
 import RestService from "../services/RestService.js";
 import WOTSignature from "../custom/WOTSignature.js";
-import { isError } from "util";
 
 const uuid = window.location.pathname.split("form101/").pop();
 
 const currentDate = new Date();
+
+const transformDate = date => {
+  return date && date instanceof Date ? date.toISOString().split("T")[0] : date;
+};
 
 const getAdditionalYear = () => {
   if (currentDate.getMonth() === 11) {
@@ -105,7 +108,7 @@ const childNotInCustody = children => {
   //child not in custody
   if (children) {
     for (var key in children) {
-      if (!children[key].custody) {
+      if (children[key] && !children[key].custody) {
         return true;
       }
     }
@@ -119,7 +122,7 @@ class Form101 extends Component {
     this.state = {
       attachments: null,
       employer: null,
-      errors: { employee: null }
+      errors: { employee: null, others: null }
     };
     this.restService = new RestService();
     this.signature = null;
@@ -186,7 +189,7 @@ class Form101 extends Component {
 
   validateSubmit = values => {
     let isError = false;
-    const errors = { employee: {} };
+    const errors = { employee: {}, others: {} };
     if (!values.employee.gender) {
       errors.employee["gender"] = "Required";
       isError = true;
@@ -194,6 +197,12 @@ class Form101 extends Component {
     if (!values.employee.marital_status) {
       errors.employee["marital_status"] = "Required";
       isError = true;
+    }
+    if (values.exemptionreasons.IMMIGRANT_OR_RETURNING_RESIDENT) {
+      if (!values.others.immigrant_or_returning_resident) {
+        errors.others["immigrant_or_returning_resident"] = "Required";
+        isError = true;
+      }
     }
     this.setState({ errors: errors });
     return isError;
@@ -205,11 +214,9 @@ class Form101 extends Component {
     }
     const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
     await sleep(300);
-    window.alert(JSON.stringify(values, 0, 2));
 
     let data = this.getPostData(values);
     //set values from file uploads
-    window.alert(JSON.stringify(values, 0, 2));
   };
 
   getPostData = values => {
@@ -226,6 +233,32 @@ class Form101 extends Component {
       employee.exemption.reasons = null;
     }
 
+    //transform dates
+
+    employee.birth_date = transformDate(employee.birth_date);
+    employee.immigration_date = transformDate(employee.immigration_date);
+
+    if (employee.current_employer_income) {
+      employee.current_employer_income.start_date = transformDate(
+        employee.current_employer_income.start_date
+      );
+    }
+    if (employee.spouse) {
+      employee.spouse.birth_date = transformDate(employee.spouse.birth_date);
+      employee.spouse.immigration_date = transformDate(
+        employee.spouse.immigration_date
+      );
+    }
+
+    if (values.children) {
+      for (var c in values.children) {
+        let child = values.children[c];
+        child.birth_date = transformDate(child.birth_date);
+      }
+    }
+    employee.children = values.children;
+    debugger;
+
     //other exemption fields
     if (!values.exemptionreasons.CREDITED_SETTLEMENT) {
       if (employee.exemption.settlement_since) {
@@ -234,6 +267,10 @@ class Form101 extends Component {
       if (employee.exemption.settlement) {
         delete employee.exemption.settlement;
       }
+    } else {
+      employee.exemption.settlement_since = transformDate(
+        values.others.settlement_since
+      );
     }
 
     if (!values.exemptionreasons.IMMIGRANT_OR_RETURNING_RESIDENT) {
@@ -247,7 +284,17 @@ class Form101 extends Component {
         delete employee.exemption
           .immigrant_or_returning_resident_no_income_until;
       }
+    } else {
+      employee.exemption.immigrant_or_returning_resident =
+        values.others.immigrant_or_returning_resident;
+      employee.exemption.immigrant_or_returning_resident_since = transformDate(
+        values.others.immigrant_or_returning_resident_since
+      );
+      employee.exemption.immigrant_or_returning_resident_no_income_until = transformDate(
+        values.others.immigrant_or_returning_resident_no_income_until
+      );
     }
+
     if (!values.exemptionreasons.DISCHARGED_SERVICE) {
       if (employee.exemption.start_service) {
         delete employee.exemption.start_service;
@@ -255,6 +302,11 @@ class Form101 extends Component {
       if (employee.exemption.end_service) {
         delete employee.exemption.end_service;
       }
+    } else {
+      employee.exemption.start_service = transformDate(
+        values.others.start_service
+      );
+      employee.exemption.end_service = transformDate(values.others.end_service);
     }
 
     //attachments
@@ -273,7 +325,7 @@ class Form101 extends Component {
         }
       }
     }
-    window.alert(employee);
+    console.log(employee);
     return employee;
   };
 
@@ -319,7 +371,8 @@ class Form101 extends Component {
                 employee: initialValues.employee,
                 exemptionreasons: initialValues.exemptionreasons,
                 is_additional_income: initialValues.is_additional_income,
-                additional_employers: initialValues.additional_employers
+                additional_employers: initialValues.additional_employers,
+                others: initialValues.others
               }}
               validate={this.validate}
               render={({
@@ -469,7 +522,7 @@ class Form101 extends Component {
                       size="3"
                       label={texts.gender}
                       validationMsg={
-                        this.state.errors.employee
+                        !values.employee.gender && this.state.errors.employee
                           ? this.state.errors.employee.gender
                           : null
                       }
@@ -489,6 +542,7 @@ class Form101 extends Component {
                       size="3"
                       label={texts.maritalStatus}
                       validationMsg={
+                        !values.employee.marital_status &&
                         this.state.errors.employee
                           ? this.state.errors.employee.marital_status
                           : null
@@ -1018,7 +1072,18 @@ class Form101 extends Component {
                         {values.exemptionreasons
                           .IMMIGRANT_OR_RETURNING_RESIDENT ? (
                           <Grid container>
-                            <WOTRadioGroup size="4" label={texts.gender}>
+                            <WOTRadioGroup
+                              size="4"
+                              label={texts.immigrant_or_returning_resident}
+                              validationMsg={
+                                !values.others
+                                  .immigrant_or_returning_resident &&
+                                this.state.errors.others
+                                  ? this.state.errors.others
+                                      .immigrant_or_returning_resident
+                                  : null
+                              }
+                            >
                               <WOTRadioButton
                                 label={texts.newImmigrant}
                                 name="others.immigrant_or_returning_resident"
@@ -1030,7 +1095,6 @@ class Form101 extends Component {
                                 value="false"
                               />
                             </WOTRadioGroup>
-
                             <WOTDate
                               size="4"
                               name="others.immigrant_or_returning_resident_since"
