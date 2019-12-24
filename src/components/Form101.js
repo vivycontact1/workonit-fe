@@ -23,7 +23,7 @@ import { texts } from "../data/WOTApplicationTexts.js";
 import WOTTextFeild from "../custom/WOTTextField.js";
 import WOTRadioButton from "../custom/WOTRadioButton.js";
 import WOTDate from "../custom/WOTDate.js";
-import WOTSelect from "../custom/WOTSelect.js";
+import WOTSearchSelect from "../custom/WOTSearchSelect";
 import WOTSection from "../custom/WOTSection.js";
 import WOTTitle from "../custom/WOTTitle.js";
 import WOTRadioGroup from "../custom/WOTRadioGroup.js";
@@ -123,7 +123,9 @@ class Form101 extends Component {
     this.state = {
       attachments: null,
       employer: null,
-      errors: { employee: null, others: null }
+      errors: { employee: null, others: null },
+      city: null,
+      settlement: null
     };
     this.restService = new RestService();
     this.signature = null;
@@ -223,6 +225,18 @@ class Form101 extends Component {
     return isError;
   };
 
+  setCity = city => {
+    this.setState({
+      city: city
+    });
+  };
+
+  setCreditedSettlement = settlement => {
+    this.setState({
+      settlement: settlement
+    });
+  };
+
   onSubmit = async values => {
     if (this.validateSubmit(values)) {
       return;
@@ -255,6 +269,10 @@ class Form101 extends Component {
   getPostData = values => {
     let employee = {};
     employee = values.employee;
+
+    //from state
+    employee.city = this.state.city;
+
     //exemption reasons
     let reasons = values.exemptionreasons;
     if (reasons) {
@@ -311,7 +329,7 @@ class Form101 extends Component {
       employee.exemption.settlement_since = transformDate(
         values.others.settlement_since
       );
-      employee.exemption.settlement = transformDate(values.others.settlement);
+      employee.exemption.settlement = this.state.settlement;
     }
 
     if (!values.exemptionreasons.IMMIGRANT_OR_RETURNING_RESIDENT) {
@@ -555,9 +573,9 @@ class Form101 extends Component {
                       name="employee.immigration_date"
                       label={texts.immigrationDate}
                     />
-                    <WOTSelect
+                    <WOTSearchSelect
                       size="3"
-                      name="employee.address.city"
+                      onChange={this.setCity}
                       label={texts.city}
                       data={appData.settlements}
                       required={true}
@@ -1124,9 +1142,9 @@ class Form101 extends Component {
                               label="{texts.settlementsince}"
                               required={true}
                             />
-                            <WOTSelect
+                            <WOTSearchSelect
                               size="3"
-                              name="others.settlement"
+                              onChange={this.setCreditedSettlement}
                               label={texts.settlement}
                               data={appData.credited_settlements}
                               required={true}
