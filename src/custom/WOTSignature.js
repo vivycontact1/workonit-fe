@@ -9,9 +9,6 @@ class WOTSignature extends Component {
   constructor(props) {
     super(props);
     this.size = props.size == null ? "12" : props.size;
-    this.state = {
-      validationMsg: null
-    };
   }
 
   style = {
@@ -45,14 +42,7 @@ class WOTSignature extends Component {
     image.style.width = "240px";
 
     var newDataURI = await this.resizedataURL(data, "120", "24");
-
-    if (newDataURI.length > 100000) {
-      console.log("the signature is too big");
-      this.setState({ validationMsg: "the signature is too big" });
-    } else {
-      this.setState({ validationMsg: null });
-      this.props.onDraw(newDataURI);
-    }
+    this.props.onDraw(newDataURI);
   };
 
   resizedataURL = (datas, newWidth, newHeight) => {
@@ -104,7 +94,6 @@ class WOTSignature extends Component {
             }}
             onEnd={this.handleEnd}
           />
-          <ValidationMsg msg={this.state.validationMsg} />
         </Grid>
         <Grid item size="6" style={{ marginTop: 16 }}>
           <Button type="button" variant="contained" onClick={this.clear}>

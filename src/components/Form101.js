@@ -37,6 +37,7 @@ import { validateEmail, validateId } from "../utils/Constants.js";
 import RestService from "../services/RestService.js";
 import WOTSignature from "../custom/WOTSignature.js";
 import { contentTypes, baseUrl } from "./../utils/Constants.js";
+import { ValidationMsg } from "../utils/ComponentUtils.js";
 
 const uuid = window.location.pathname.split("form101/").pop();
 
@@ -200,27 +201,37 @@ class Form101 extends Component {
     //signature
     if (!this.signature) {
       isError = true;
+      if (!this.state.signatureValidationMsg) {
+        this.setState({ signatureValidationMsg: "Signature is Required" });
+      }
     }
 
     if (!values.employee.gender) {
-      errors.employee["gender"] = "Required";
+      errors.employee["gender"] = true;
       isError = true;
     }
     if (!values.employee.marital_status) {
-      errors.employee["marital_status"] = "Required";
+      errors.employee["marital_status"] = true;
+      isError = true;
+    }
+    if (!values.employee.israeli_resident) {
+      errors.employee["israeli_resident"] = true;
+      isError = true;
+    }
+    if (!values.employee.kibbutz_member) {
+      errors.employee["kibbutz_member"] = true;
       isError = true;
     }
     if (values.exemptionreasons.IMMIGRANT_OR_RETURNING_RESIDENT) {
       if (!values.others.immigrant_or_returning_resident) {
-        errors.others["immigrant_or_returning_resident"] = "Required";
+        errors.others["immigrant_or_returning_resident"] = true;
         isError = true;
       }
     }
 
     if (values.is_additional_income === "true") {
       if (values.employee.additional_income.utilize_additional_credits) {
-        errors.employee.additional_income.utilize_additional_credits =
-          "Required";
+        errors.employee.additional_income.utilize_additional_credits = true;
       }
     }
 
@@ -252,6 +263,7 @@ class Form101 extends Component {
 
     let data = { year: values.year, employee: employee };
 
+    console.log(JSON.stringify(data));
     /*post form data to backend*/
     await this.restService
       .post(baseUrl + "/employer/" + uuid + "/form101", data, {
@@ -275,7 +287,12 @@ class Form101 extends Component {
     employee = values.employee;
 
     //from state
-    employee.city = this.state.city;
+    employee.address.city = this.state.city;
+
+    //additional_income
+    if (values.is_additional_income !== "true") {
+      employee.additional_income = {};
+    }
 
     //exemption reasons
     let reasons = values.exemptionreasons;
@@ -286,6 +303,11 @@ class Form101 extends Component {
       }
     } else {
       employee.exemption.reasons = null;
+    }
+    if (employee.israeli_resident === "true" && employee.exemption.reasons) {
+      employee.exemption.reasons.push("ISRAELI_RESIDENCE");
+    } else {
+      employee.exemption.reasons = ["ISRAELI_RESIDENCE"];
     }
 
     //transform dates
@@ -300,10 +322,6 @@ class Form101 extends Component {
     }
     if (values.employee.marital_status !== "MARRIED") {
       employee.spouse = null;
-    }
-
-    if (!values.is_additional_income === "true") {
-      employee.additional_income = null;
     }
 
     if (employee.spouse) {
@@ -448,7 +466,17 @@ class Form101 extends Component {
   };
 
   handleSignature(data) {
-    this.signature = data;
+    let msg = null;
+    this.signature = null;
+    console.log(data ? data.length : "");
+    if (!data) {
+      msg = "Signature is Required";
+    } else if (data.length > 5000) {
+      msg = "the signature is too big";
+    } else {
+      this.signature = data;
+    }
+    this.setState({ signatureValidationMsg: msg });
   }
 
   render() {
@@ -623,10 +651,10 @@ class Form101 extends Component {
                     <WOTRadioGroup
                       size="3"
                       label={texts.gender}
-                      validationMsg={
+                      error={
                         !values.employee.gender && this.state.errors.employee
                           ? this.state.errors.employee.gender
-                          : null
+                          : false
                       }
                     >
                       <WOTRadioButton
@@ -643,17 +671,17 @@ class Form101 extends Component {
                     <WOTRadioGroup
                       size="3"
                       label={texts.maritalStatus}
-                      validationMsg={
+                      error={
                         !values.employee.marital_status &&
                         this.state.errors.employee
                           ? this.state.errors.employee.marital_status
-                          : null
+                          : false
                       }
                     >
                       <WOTRadioButton
                         label={texts.single}
                         name="employee.marital_status"
-                        value="SINGLE"
+                        value="BACHELOR"
                       />
                       <WOTRadioButton
                         label={texts.married}
@@ -663,7 +691,7 @@ class Form101 extends Component {
                       <WOTRadioButton
                         label={texts.divorcee}
                         name="employee.marital_status"
-                        value="DIVORCEE"
+                        value="DIVORCED"
                       />
                       <WOTRadioButton
                         label={texts.widower}
@@ -673,10 +701,10 @@ class Form101 extends Component {
                       <WOTRadioButton
                         label={texts.seperate}
                         name="employee.marital_status"
-                        value="SEPERATE"
+                        value="SEPARATED"
                       />
                       {values.employee &&
-                      values.employee.marital_status === "SEPERATE" ? (
+                      values.employee.marital_status === "SEPARATED" ? (
                         <WOTFileUpload
                           uuid={uuid}
                           type="seperate"
@@ -771,7 +799,7 @@ class Form101 extends Component {
                             />
                             <WOTTextFeild
                               size="4"
-                              name={`${name}.idNumber`}
+                              name={`${name}.id_number`}
                               label={texts.idNumber}
                               validator={validateId}
                               required
@@ -787,6 +815,11 @@ class Form101 extends Component {
                               label={texts.custodyCheckBox}
                               name={`${name}.custody`}
                             />
+                            <Fragment>
+                              {values.children[index]
+                                ? (values.children[index].custody = false)
+                                : null}
+                            </Fragment>
 
                             {values.children && values.children[index] ? (
                               values.children[index].custody ? (
@@ -952,7 +985,7 @@ class Form101 extends Component {
                           />
                         ) : null}
                         <WOTRadioGroup label={texts.credits}>
-                          validationMsg=
+                          error=
                           {!values.employee.gender &&
                           this.state.errors.employee &&
                           this.state.errors.employee.additional_income
@@ -1186,7 +1219,7 @@ class Form101 extends Component {
                             <WOTRadioGroup
                               size="4"
                               label={texts.immigrant_or_returning_resident}
-                              validationMsg={
+                              error={
                                 !values.others
                                   .immigrant_or_returning_resident &&
                                 this.state.errors.others
@@ -1716,7 +1749,13 @@ class Form101 extends Component {
                                       }
                                       required
                                     />
-                                    <WOTRadioGroup>
+                                    <WOTRadioGroup
+                                      error={
+                                        values.additional_employers[index] &&
+                                        !values.additional_employers[index]
+                                          .income_type
+                                      }
+                                    >
                                       <WOTRadioButton
                                         size="12"
                                         label={texts.working}
@@ -1747,12 +1786,22 @@ class Form101 extends Component {
                                       name={`${name}.total_monthly_salary`}
                                       label={texts.monthlyIncome}
                                       required
+                                      validator={value =>
+                                        !value || isNaN(value)
+                                          ? "Not a valid Number"
+                                          : null
+                                      }
                                     />
                                     <WOTTextFeild
                                       size="4"
                                       name={`${name}.deducted_tax`}
                                       label={texts.taxDeducted}
                                       required
+                                      validator={value =>
+                                        !value || isNaN(value)
+                                          ? "Not a valid Number"
+                                          : null
+                                      }
                                     />
                                     <WOTGrid>
                                       <Typography
@@ -1813,6 +1862,8 @@ class Form101 extends Component {
                         חתימת המבקש/ת
                       </Typography>
                       <WOTSignature onDraw={this.handleSignature} />
+
+                      <ValidationMsg msg={this.state.signatureValidationMsg} />
                     </WOTBoxWrapper>
                   </WOTSection>
 
@@ -1847,6 +1898,8 @@ class Form101 extends Component {
                     "others :"{JSON.stringify(values.others)}
                     "additional_employers :"
                     {JSON.stringify(values.additional_employers)}
+                    "additional_employers :"
+                    {JSON.stringify(values.children)}
                   </span>
                 </form>
               )}
