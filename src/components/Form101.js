@@ -227,8 +227,6 @@ class Form101 extends Component {
     if (this.validateSubmit(values)) {
       return;
     }
-    const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-    await sleep(300);
 
     let employee = this.getPostData(values);
 
@@ -236,9 +234,7 @@ class Form101 extends Component {
     console.log(JSON.stringify(data));
     alert(JSON.stringify(data));
 
-    //set values from file uploads
-
-    /*get the info to upload from backend to call s3*/
+    /*post form data to backend*/
     await this.restService
       .post(baseUrl + "/employer/" + uuid + "/form101", data, {
         headers: { "Content-Type": contentTypes.json }
@@ -247,9 +243,7 @@ class Form101 extends Component {
         console.log(response);
       })
       .catch(function(error) {
-        debugger;
         console.log(error);
-
         if (error.response) {
           console.log("Error Calling backend: ", error.response.status);
         } else {
