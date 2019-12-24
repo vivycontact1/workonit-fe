@@ -210,7 +210,7 @@ class Form101 extends Component {
     }
 
     if (values.is_additional_income === "true") {
-      if (employee.additional_income.utilize_additional_credits) {
+      if (values.employee.additional_income.utilize_additional_credits) {
         errors.employee.additional_income.utilize_additional_credits =
           "Required";
       }
