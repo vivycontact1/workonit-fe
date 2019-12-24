@@ -33,7 +33,7 @@ import WOTBoxWrapper from "../custom/WOTBoxWrapper.js";
 import WOTMessage from "../custom/WOTMessage.js";
 import WOTGrid from "../custom/WOTGrid.js";
 import WOTFileUpload from "../custom/WOTFileUpload.js";
-import { validateEmail } from "../utils/Constants.js";
+import { validateEmail, validateId } from "../utils/Constants.js";
 import RestService from "../services/RestService.js";
 import WOTSignature from "../custom/WOTSignature.js";
 import { contentTypes, baseUrl } from "./../utils/Constants.js";
@@ -245,8 +245,6 @@ class Form101 extends Component {
     let employee = this.getPostData(values);
 
     let data = { year: values.year, employee: employee };
-    console.log(JSON.stringify(data));
-    alert(JSON.stringify(data));
 
     /*post form data to backend*/
     await this.restService
@@ -553,6 +551,7 @@ class Form101 extends Component {
                       size="6"
                       name="employee.id.number"
                       label={texts.idNumber}
+                      validator={validateId}
                       required
                     />
                     <WOTGrid size="6">
@@ -768,6 +767,7 @@ class Form101 extends Component {
                               size="4"
                               name={`${name}.idNumber`}
                               label={texts.idNumber}
+                              validator={validateId}
                               required
                             />
                             <WOTDate
@@ -1007,6 +1007,7 @@ class Form101 extends Component {
                           size="6"
                           name="employee.spouse.id_number"
                           label={texts.idNumber}
+                          validator={validateId}
                           required
                         />
                       </WOTGrid>
@@ -1702,6 +1703,11 @@ class Form101 extends Component {
                                       size="4"
                                       name={`${name}.deduction_file_number`}
                                       label={texts.deductionFileNumber}
+                                      validator={value =>
+                                        isNaN(value) || value.length !== 9
+                                          ? "Not a valid file Number"
+                                          : null
+                                      }
                                       required
                                     />
                                     <WOTRadioGroup>
