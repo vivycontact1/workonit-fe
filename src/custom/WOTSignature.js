@@ -18,14 +18,14 @@ class WOTSignature extends Component {
 
   clear = () => {
     console.log("here");
-    this.setState({ validationMsg: null });
+    this.setState({ validationMsg: "Signature is required" });
     this.signature.clear();
   };
 
   handleEnd = () => {
     let data = this.signature.toDataURL();
     console.log(data.length);
-    if (data.length > 10000) {
+    if (data.length > 100000) {
       console.log("the signature is too big");
       this.setState({ validationMsg: "the signature is too big" });
     } else {
@@ -59,7 +59,7 @@ class WOTSignature extends Component {
             }}
             onEnd={this.handleEnd}
           />
-          <ValidationMsg msg={this.state.validationMsg}></ValidationMsg>
+          <ValidationMsg msg={this.state.validationMsg} />
         </Grid>
         <Grid item size="6" style={{ marginTop: 16 }}>
           <Button type="button" variant="contained" onClick={this.clear}>

@@ -10,27 +10,25 @@
     "name": "",
     "id": {
       "number": "",
-      "attachment": {
-        "file_name": "",
-        "signed_object": ""
-      }
+      "attachment": null
     },
     "birth_date": "",
-    "immigration_date": "",
+    "immigration_date": null,
     "address": {
       "city": "",
       "street": "",
       "house_number": "",
       "zip_code": ""
     },
-    "phone": "",
-    "mobile": "",
-    "email": "",
-    "gender": "",
-    "marital_status": "",
-    "israeli_resident": "",
-    "kibbutz_member": "",
-    "health_fund": "",
+    "children": [],
+    "phone": null,
+    "mobile": null,
+    "email": null,
+    "gender": null,
+    "marital_status": null,
+    "israeli_resident": null,
+    "kibbutz_member": null,
+    "health_fund": null,
     "current_employer_income": {
       "monthly_income": false,
       "additional_income": false,
@@ -40,7 +38,6 @@
       "scholarship": false,
       "start_date": ""
     },
-    "is_additional_income": "false",
     "additional_income": {
       "monthly_income": false,
       "additional_income": false,
@@ -62,23 +59,15 @@
       "income_type": null
     },
     "exemption": {
-      "reasons": {},
-      "settlement_since": "",
-      "settlement": "",
-      "immigrant_or_returning_resident": false,
-      "immigrant_or_returning_resident_since": "",
-      "immigrant_or_returning_resident_no_income_until": "",
-      "start_service": "",
-      "end_service": "",
+      "reasons": [],
       "attachments": []
     },
-    "tax_coordination": {
-      "reason": "",
-      "attachment": {
-        "file_name": "",
-        "signed_object": ""
-      }
-    },
-    "is_additional_income": "false"
-  }
+    "tax_coordination": null,
+    "signature": null
+  },
+  "is_additional_income": "false",
+  "is_health_fund": "false",
+  "exemptionreasons": {},
+  "additional_employers": [],
+  "others": {}
 }

@@ -104,11 +104,14 @@ class WOTFileUpload extends Component {
       .then(response => {
         console.log(response);
 
-        setTimeout(() => {
-          this.setState({
-            uploading: false
-          });
-        }, 2000);
+        // setTimeout(() => {
+        //   this.setState({
+        //     uploading: false
+        //   });
+        // }, 2000);
+        this.setState({
+          uploading: false
+        });
         console.log("File " + file.name + " is uploaded");
         this.props.action(this.props.type, this.state.fileObj);
       })
@@ -130,7 +133,6 @@ class WOTFileUpload extends Component {
   };
 
   handleFileCancel = event => {
-    setTimeout(3000);
     this.restService
       .delete("http://localhost:8080/delete/" + this.state.fileObj.name)
       .then(response => {
@@ -154,6 +156,12 @@ class WOTFileUpload extends Component {
           console.log("Upload error. HTTP error/status code=", error.message);
         }
       });
+    //temporary and will be removed when actual deletion is implemented
+    this.setState({
+      uploading: false,
+      displayName: null,
+      fileObj: { type: null, file_name: null, signed_object: null }
+    });
     this.props.action(this.props.type, this.state.fileObj);
   };
 
