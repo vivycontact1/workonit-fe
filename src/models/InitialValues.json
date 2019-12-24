@@ -62,13 +62,7 @@
       "reasons": [],
       "attachments": []
     },
-    "tax_coordination": {
-      "reason": "",
-      "attachment": {
-        "file_name": "",
-        "signed_object": ""
-      }
-    }
+    "tax_coordination": null
   },
   "is_additional_income": "false",
   "is_health_fund": "false",

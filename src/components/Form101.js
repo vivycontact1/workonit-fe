@@ -257,7 +257,6 @@ class Form101 extends Component {
       }
     }
     employee.children = values.children;
-    debugger;
 
     //other exemption fields
     if (!values.exemptionreasons.CREDITED_SETTLEMENT) {
@@ -309,15 +308,51 @@ class Form101 extends Component {
       employee.exemption.end_service = transformDate(values.others.end_service);
     }
 
+    //tax_coordination
+    if (values.others.is_tax_coordination) {
+      employee.tax_coordination = {};
+      employee.tax_coordination["reason"] = values.others.tax_coordination;
+      employee.tax_coordination["additional_employers"] =
+        values.additional_employers;
+    } else {
+      employee.tax_coordination = null;
+    }
+
     //attachments
     if (this.attachments) {
       let attachments = this.attachments;
       if (attachments["id"]) {
         //values.employee.id.attachment.type = attachments["id"].type;
+        values.employee.id.attachment = {};
         values.employee.id.attachment.file_name = attachments["id"].file_name;
         values.employee.id.attachment.signed_object =
           attachments["id"].signed_object;
         delete attachments["id"];
+      } else {
+        values.employee.id.attachment = null;
+      }
+      if (values.others.is_tax_coordination) {
+        if (
+          values.others.tax_coordination &&
+          values.others.tax_coordination !== "ADDITIONAL_JOBS_SALARY_INCOME"
+        ) {
+          employee.tax_coordination["attachment"] = {};
+          employee.tax_coordination.attachment.file_name =
+            attachments["tax_coordination"].file_name;
+          employee.tax_coordination.attachment.signed_object =
+            attachments["tax_coordination"].signed_object;
+          delete attachments["tax_coordination"];
+          employee.tax_coordination.additional_employers = [];
+        } else if (
+          values.others.tax_coordination === "ADDITIONAL_JOBS_SALARY_INCOME"
+        ) {
+          for (var e in employee.tax_coordination.additional_employers) {
+            employee.tax_coordination.additional_employers[e].attachment =
+              attachments[e];
+            delete attachments[e];
+            employee.tax_coordination["attachment"] = null;
+          }
+        }
       }
       for (var k in attachments) {
         if (attachments.hasOwnProperty(k)) {
@@ -325,7 +360,7 @@ class Form101 extends Component {
         }
       }
     }
-    console.log(employee);
+
     return employee;
   };
 
@@ -1644,7 +1679,7 @@ class Form101 extends Component {
                                       </Typography>
                                       <WOTFileUpload
                                         uuid={uuid}
-                                        type={"AdditionalEmployer" + index}
+                                        type={index}
                                         action={this.uploadHandler}
                                       />
                                     </WOTGrid>
