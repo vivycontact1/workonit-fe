@@ -36,6 +36,7 @@ import WOTFileUpload from "../custom/WOTFileUpload.js";
 import { validateEmail } from "../utils/Constants.js";
 import RestService from "../services/RestService.js";
 import WOTSignature from "../custom/WOTSignature.js";
+import { contentTypes, baseUrl } from "./../utils/Constants.js";
 
 const uuid = window.location.pathname.split("form101/").pop();
 
@@ -140,6 +141,9 @@ class Form101 extends Component {
     this.handleSignature = this.handleSignature.bind(this);
     this.signatureValidationMsg = null;
     this.attachments = {};
+
+    /*services */
+    this.restService = new RestService();
   }
 
   componentDidMount() {
@@ -204,6 +208,17 @@ class Form101 extends Component {
         isError = true;
       }
     }
+
+    if (values.is_additional_income === "true") {
+      if (employee.additional_income.utilize_additional_credits) {
+        errors.employee.additional_income.utilize_additional_credits =
+          "Required";
+      }
+    }
+
+    if (!this.signature) {
+      isError = true;
+    }
     this.setState({ errors: errors });
     return isError;
   };
@@ -215,8 +230,32 @@ class Form101 extends Component {
     const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
     await sleep(300);
 
-    let data = this.getPostData(values);
+    let employee = this.getPostData(values);
+
+    let data = { year: values.year, employee: employee };
+    console.log(JSON.stringify(data));
+    alert(JSON.stringify(data));
+
     //set values from file uploads
+
+    /*get the info to upload from backend to call s3*/
+    await this.restService
+      .post(baseUrl + "/employer/" + uuid + "/form101", data, {
+        headers: { "Content-Type": contentTypes.json }
+      })
+      .then(response => {
+        console.log(response);
+      })
+      .catch(function(error) {
+        debugger;
+        console.log(error);
+
+        if (error.response) {
+          console.log("Error Calling backend: ", error.response.status);
+        } else {
+          console.log("Upload error. HTTP error/status code=", error.message);
+        }
+      });
   };
 
   getPostData = values => {
@@ -243,6 +282,14 @@ class Form101 extends Component {
         employee.current_employer_income.start_date
       );
     }
+    if (values.employee.marital_status !== "MARRIED") {
+      employee.spouse = null;
+    }
+
+    if (!values.is_additional_income === "true") {
+      employee.additional_income = null;
+    }
+
     if (employee.spouse) {
       employee.spouse.birth_date = transformDate(employee.spouse.birth_date);
       employee.spouse.immigration_date = transformDate(
@@ -270,6 +317,7 @@ class Form101 extends Component {
       employee.exemption.settlement_since = transformDate(
         values.others.settlement_since
       );
+      employee.exemption.settlement = transformDate(values.others.settlement);
     }
 
     if (!values.exemptionreasons.IMMIGRANT_OR_RETURNING_RESIDENT) {
@@ -360,6 +408,9 @@ class Form101 extends Component {
         }
       }
     }
+
+    //signature
+    employee.signature = this.signature;
 
     return employee;
   };
@@ -661,7 +712,7 @@ class Form101 extends Component {
                           <WOTRadioButton
                             label={texts.healthFundCashierGeneral}
                             name="employee.health_fund"
-                            value="GENERAL"
+                            value="CLALIT"
                           />
                           <WOTRadioButton
                             label={texts.healthFundCashierMaccabi}
@@ -671,12 +722,12 @@ class Form101 extends Component {
                           <WOTRadioButton
                             label={texts.healthFundCashierUnited}
                             name="employee.health_fund"
-                            value="UNITED"
+                            value="MEUHEDET"
                           />
                           <WOTRadioButton
                             label={texts.healthFundCashierNational}
                             name="employee.health_fund"
-                            value="NATIONAL"
+                            value="LEUMIT"
                           />
                         </WOTRadioGroup>
                       ) : null}
@@ -804,6 +855,7 @@ class Form101 extends Component {
                       size="12"
                       name="employee.current_employer_income.start_date"
                       label={texts.incomeTaxYearDateCommencement}
+                      required
                     />
                   </WOTSection>
                   <WOTSection title={texts.sectionOtherIncomeDetails}>
@@ -816,7 +868,7 @@ class Form101 extends Component {
                           size="12"
                           label={texts.noOtherIncome}
                           name="is_additional_income"
-                          value={"false"}
+                          value="false"
                           disabled={
                             values.employee.current_employer_income
                               .additional_income
@@ -871,6 +923,7 @@ class Form101 extends Component {
                           size="4"
                           label={texts.additionalIncomeFromOtherSource}
                           name="employee.additional_income.is_additional_income_source"
+                          required
                         />
                         {values.employee.additional_income
                           .is_additional_income_source ? (
@@ -881,6 +934,13 @@ class Form101 extends Component {
                           />
                         ) : null}
                         <WOTRadioGroup label={texts.credits}>
+                          validationMsg=
+                          {!values.employee.gender &&
+                          this.state.errors.employee &&
+                          this.state.errors.employee.additional_income
+                            ? this.state.errors.employee.additional_income
+                                .utilize_additional_credits
+                            : null}
                           <WOTRadioButton
                             size="12"
                             label={texts.likeToRecieveCreditBasedOnSectionD}
@@ -1558,7 +1618,7 @@ class Form101 extends Component {
                             value="INCOME_TAX_ASSESSOR_APPROVAL"
                           />
                         </WOTRadioGroup>
-                        {values.others.tax_coordination ==
+                        {values.others.tax_coordination ===
                         "NO_INCOME_UNTIL_STARTING_CURRENT_WORK" ? (
                           <Fragment>
                             <Typography variant="body2" color="textPrimary">
@@ -1576,7 +1636,7 @@ class Form101 extends Component {
                           </Fragment>
                         ) : null}
 
-                        {values.others.tax_coordination ==
+                        {values.others.tax_coordination ===
                         "INCOME_TAX_ASSESSOR_APPROVAL" ? (
                           <Fragment>
                             <Typography variant="body2" color="textPrimary">

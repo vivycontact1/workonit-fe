@@ -62,7 +62,8 @@
       "reasons": [],
       "attachments": []
     },
-    "tax_coordination": null
+    "tax_coordination": null,
+    "signature": null
   },
   "is_additional_income": "false",
   "is_health_fund": "false",

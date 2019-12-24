@@ -18,7 +18,7 @@ class WOTSignature extends Component {
 
   clear = () => {
     console.log("here");
-    this.setState({ validationMsg: null });
+    this.setState({ validationMsg: "Signature is required" });
     this.signature.clear();
   };
 
