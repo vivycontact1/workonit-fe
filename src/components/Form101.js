@@ -222,6 +222,18 @@ class Form101 extends Component {
       errors.employee["kibbutz_member"] = true;
       isError = true;
     }
+    if (!values.employee.is_health_fund) {
+      errors.employee["is_health_fund"] = true;
+      isError = true;
+    }
+
+    if (values.employee.is_health_fund === "true") {
+      if (!values.employee.health_fund) {
+        errors.employee["health_fund"] = true;
+        isError = true;
+      }
+    }
+
     if (values.exemptionreasons.IMMIGRANT_OR_RETURNING_RESIDENT) {
       if (!values.others.immigrant_or_returning_resident) {
         errors.others["immigrant_or_returning_resident"] = true;
@@ -284,14 +296,97 @@ class Form101 extends Component {
 
   getPostData = values => {
     let employee = {};
-    employee = values.employee;
+    //employee = values.employee;
 
-    //from state
-    employee.address.city = this.state.city;
+    //employee
+    if (values.employee) {
+      employee["first_name"] = values.employee.first_name;
+      employee["name"] = values.employee.name;
+      employee["id"] = values.employee.id;
+      employee["birth_date"] = values.employee.birth_date;
+      employee["immigration_date"] = values.employee.immigration_date;
+      employee["address"] = values.employee.address;
+      employee.address.city = this.state.city;
+      employee.address.street = values.employee.address.street;
+      employee.address.house_number = values.employee.address.house_number;
+      employee.address.zip_code = values.employee.address.zip_code;
+      //children goes here
+
+      employee.children = values.children;
+      employee["phone"] = values.employee.phone;
+      employee["mobile"] = values.employee.mobile;
+      employee["email"] = values.employee.email;
+      employee["gender"] = values.employee.gender;
+      employee["marital_status"] = values.employee.marital_status;
+      employee["israeli_resident"] = values.employee.israeli_resident;
+      employee["kibbutz_member"] = values.employee.kibbutz_member;
+      if (values.employee.is_health_fund !== "true") {
+        employee.health_fund = null;
+      } else {
+        employee["health_fund"] = values.employee.health_fund;
+      }
+      employee["current_employer_income"] =
+        values.employee.current_employer_income;
+      employee.current_employer_income["monthly_income"] =
+        values.employee.current_employer_income.monthly_income;
+      employee.current_employer_income["additional_income"] =
+        values.employee.current_employer_income.additional_income;
+      employee.current_employer_income["partial_income"] =
+        values.employee.current_employer_income.partial_income;
+      employee.current_employer_income["daily_income"] =
+        values.employee.current_employer_income.daily_income;
+      employee.current_employer_income["allowance"] =
+        values.employee.current_employer_income.allowance;
+      employee.current_employer_income["scholarship"] =
+        values.employee.current_employer_income.scholarship;
+      employee.current_employer_income["start_date"] =
+        values.employee.current_employer_income.start_date;
+    }
 
     //additional_income
     if (values.is_additional_income !== "true") {
+      employee.additional_income = null;
+    } else if (values.employee.additional_income) {
       employee.additional_income = {};
+      employee.additional_income["monthly_income"] = values.employee
+        .additional_income.monthly_income
+        ? true
+        : false;
+      employee.additional_income["additional_income"] = values.employee
+        .additional_income.additional_income
+        ? true
+        : false;
+
+      employee.additional_income["partial_income"] = values.employee
+        .additional_income.partial_income
+        ? true
+        : false;
+      employee.additional_income["daily_income"] = values.employee
+        .additional_income.daily_income
+        ? true
+        : false;
+      employee.additional_income["allowance"] = values.employee
+        .additional_income.allowance
+        ? true
+        : false;
+      employee.additional_income["scholarship"] = values.employee
+        .additional_income.scholarship
+        ? true
+        : false;
+      employee.additional_income["additional_income_source"] =
+        values.employee.additional_income.additional_income_source;
+      employee.additional_income["utilize_additional_credits"] =
+        values.employee.additional_income.utilize_additional_credits === "true"
+          ? true
+          : false;
+      employee.additional_income["advanced_study_fund_allowance"] = values
+        .employee.additional_income.advanced_study_fund_allowance
+        ? true
+        : false;
+      employee.additional_income["insurances_allowance"] = values.employee
+        .additional_income.insurances_allowance
+        ? true
+        : false;
     }
 
     //exemption reasons
@@ -338,66 +433,71 @@ class Form101 extends Component {
       }
     }
     employee.children = values.children;
-
-    //other exemption fields
-    if (!values.exemptionreasons.CREDITED_SETTLEMENT) {
-      if (employee.exemption.settlement_since) {
-        delete employee.exemption.settlement_since;
-      }
-      if (employee.exemption.settlement) {
-        delete employee.exemption.settlement;
-      }
+    debugger;
+    //exemption - (attachments are added later)
+    if (!values.exemptionreasons) {
+      employee.exemption = null;
     } else {
-      employee.exemption.settlement_since = transformDate(
-        values.others.settlement_since
-      );
-      employee.exemption.settlement = this.state.settlement;
-    }
+      employee.exemption = {};
+      if (!values.exemptionreasons.CREDITED_SETTLEMENT) {
+        if (employee.exemption.settlement_since) {
+          //delete employee.exemption.settlement_since;
+          employee.exemption.settlement_since = null;
+        }
+        if (employee.exemption.settlement) {
+          //delete employee.exemption.settlement;
+          employee.exemption.settlement = null;
+        }
+      } else {
+        employee.exemption.settlement_since = transformDate(
+          values.others.settlement_since
+        );
+        employee.exemption.settlement = this.state.settlement;
+      }
 
-    if (!values.exemptionreasons.IMMIGRANT_OR_RETURNING_RESIDENT) {
-      if (employee.exemption.immigrant_or_returning_resident) {
-        delete employee.exemption.immigrant_or_returning_resident;
+      if (!values.exemptionreasons.IMMIGRANT_OR_RETURNING_RESIDENT) {
+        if (employee.exemption.immigrant_or_returning_resident) {
+          //delete employee.exemption.immigrant_or_returning_resident;
+          employee.exemption.immigrant_or_returning_resident = null;
+        }
+        if (employee.exemption.immigrant_or_returning_resident_since) {
+          //delete employee.exemption.immigrant_or_returning_resident_since;
+          employee.exemption.immigrant_or_returning_resident_since = null;
+        }
+        if (
+          employee.exemption.immigrant_or_returning_resident_no_income_until
+        ) {
+          //delete employee.exemption.immigrant_or_returning_resident_no_income_until;
+          employee.exemption.immigrant_or_returning_resident_no_income_until = null;
+        }
+      } else {
+        employee.exemption.immigrant_or_returning_resident =
+          values.others.immigrant_or_returning_resident;
+        employee.exemption.immigrant_or_returning_resident_since = transformDate(
+          values.others.immigrant_or_returning_resident_since
+        );
+        employee.exemption.immigrant_or_returning_resident_no_income_until = transformDate(
+          values.others.immigrant_or_returning_resident_no_income_until
+        );
       }
-      if (employee.exemption.immigrant_or_returning_resident_since) {
-        delete employee.exemption.immigrant_or_returning_resident_since;
-      }
-      if (employee.exemption.immigrant_or_returning_resident_no_income_until) {
-        delete employee.exemption
-          .immigrant_or_returning_resident_no_income_until;
-      }
-    } else {
-      employee.exemption.immigrant_or_returning_resident =
-        values.others.immigrant_or_returning_resident;
-      employee.exemption.immigrant_or_returning_resident_since = transformDate(
-        values.others.immigrant_or_returning_resident_since
-      );
-      employee.exemption.immigrant_or_returning_resident_no_income_until = transformDate(
-        values.others.immigrant_or_returning_resident_no_income_until
-      );
-    }
 
-    if (!values.exemptionreasons.DISCHARGED_SERVICE) {
-      if (employee.exemption.start_service) {
-        delete employee.exemption.start_service;
+      if (!values.exemptionreasons.DISCHARGED_SERVICE) {
+        if (employee.exemption.start_service) {
+          //delete employee.exemption.start_service;
+          employee.exemption.start_service = null;
+        }
+        if (employee.exemption.end_service) {
+          //delete employee.exemption.end_service;
+          employee.exemption.end_service = null;
+        }
+      } else {
+        employee.exemption.start_service = transformDate(
+          values.others.start_service
+        );
+        employee.exemption.end_service = transformDate(
+          values.others.end_service
+        );
       }
-      if (employee.exemption.end_service) {
-        delete employee.exemption.end_service;
-      }
-    } else {
-      employee.exemption.start_service = transformDate(
-        values.others.start_service
-      );
-      employee.exemption.end_service = transformDate(values.others.end_service);
-    }
-
-    //tax_coordination
-    if (values.others.is_tax_coordination) {
-      employee.tax_coordination = {};
-      employee.tax_coordination["reason"] = values.others.tax_coordination;
-      employee.tax_coordination["additional_employers"] =
-        values.additional_employers;
-    } else {
-      employee.tax_coordination = null;
     }
 
     //attachments
@@ -405,15 +505,20 @@ class Form101 extends Component {
       let attachments = this.attachments;
       if (attachments["id"]) {
         //values.employee.id.attachment.type = attachments["id"].type;
-        values.employee.id.attachment = {};
-        values.employee.id.attachment.file_name = attachments["id"].file_name;
-        values.employee.id.attachment.signed_object =
-          attachments["id"].signed_object;
+        employee.id.attachment = {};
+        employee.id.attachment.file_name = attachments["id"].file_name;
+        employee.id.attachment.signed_object = attachments["id"].signed_object;
         delete attachments["id"];
       } else {
-        values.employee.id.attachment = null;
+        employee.id.attachment = null;
       }
+
+      //tax_coordination and attachments;
       if (values.others.is_tax_coordination) {
+        employee.tax_coordination = {};
+        employee.tax_coordination["reason"] = values.others.tax_coordination;
+        employee.tax_coordination["additional_employers"] =
+          values.additional_employers;
         if (
           values.others.tax_coordination &&
           values.others.tax_coordination !== "ADDITIONAL_JOBS_SALARY_INCOME"
@@ -428,17 +533,27 @@ class Form101 extends Component {
         } else if (
           values.others.tax_coordination === "ADDITIONAL_JOBS_SALARY_INCOME"
         ) {
+          employee.tax_coordination.additional_employers =
+            values.additional_employers;
           for (var e in employee.tax_coordination.additional_employers) {
+            delete attachments[e].type;
             employee.tax_coordination.additional_employers[e].attachment =
               attachments[e];
             delete attachments[e];
             employee.tax_coordination["attachment"] = null;
           }
         }
+      } else {
+        employee.tax_coordination = null;
       }
-      for (var k in attachments) {
-        if (attachments.hasOwnProperty(k)) {
-          values.employee.exemption.attachments.push(attachments[k]);
+
+      //exemption attachments
+      if (employee.exemption) {
+        employee.exemption.attachments = [];
+        for (var k in attachments) {
+          if (attachments.hasOwnProperty(k)) {
+            employee.exemption.attachments.push(attachments[k]);
+          }
         }
       }
     }
@@ -469,6 +584,7 @@ class Form101 extends Component {
     let msg = null;
     this.signature = null;
     console.log(data ? data.length : "");
+    console.log(data);
     if (!data) {
       msg = "Signature is Required";
     } else if (data.length > 5000) {
@@ -712,7 +828,16 @@ class Form101 extends Component {
                         />
                       ) : null}
                     </WOTRadioGroup>
-                    <WOTRadioGroup size="2" label={texts.israeliResident}>
+                    <WOTRadioGroup
+                      size="2"
+                      label={texts.israeliResident}
+                      error={
+                        !values.employee.israeli_resident &&
+                        this.state.errors.employee
+                          ? this.state.errors.employee.israeli_resident
+                          : false
+                      }
+                    >
                       <WOTRadioButton
                         label={texts.yes}
                         name="employee.israeli_resident"
@@ -724,7 +849,16 @@ class Form101 extends Component {
                         value="false"
                       />
                     </WOTRadioGroup>
-                    <WOTRadioGroup size="2" label={texts.kibbutzMember}>
+                    <WOTRadioGroup
+                      size="2"
+                      label={texts.kibbutzMember}
+                      error={
+                        !values.employee.kibbutz_member &&
+                        this.state.errors.employee
+                          ? this.state.errors.employee.kibbutz_member
+                          : false
+                      }
+                    >
                       <WOTRadioButton
                         label={texts.yes}
                         name="employee.kibbutz_member"
@@ -984,14 +1118,17 @@ class Form101 extends Component {
                             label={texts.additionalIncomeFromOtherSourceDetails}
                           />
                         ) : null}
-                        <WOTRadioGroup label={texts.credits}>
-                          error=
-                          {!values.employee.gender &&
-                          this.state.errors.employee &&
-                          this.state.errors.employee.additional_income
-                            ? this.state.errors.employee.additional_income
-                                .utilize_additional_credits
-                            : null}
+                        <WOTRadioGroup
+                          label={texts.credits}
+                          error={
+                            !values.employee.gender &&
+                            this.state.errors.employee &&
+                            this.state.errors.employee.additional_income
+                              ? this.state.errors.employee.additional_income
+                                  .utilize_additional_credits
+                              : null
+                          }
+                        >
                           <WOTRadioButton
                             size="12"
                             label={texts.likeToRecieveCreditBasedOnSectionD}

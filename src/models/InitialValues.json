@@ -1,24 +1,24 @@
 {
   "employer": {
-    "name": "",
-    "address": "",
-    "phone": "",
-    "deduction_file_number": ""
+    "name": null,
+    "address": null,
+    "phone": null,
+    "deduction_file_number": null
   },
   "employee": {
-    "first_name": "",
-    "name": "",
+    "first_name": null,
+    "name": null,
     "id": {
-      "number": "",
+      "number": null,
       "attachment": null
     },
-    "birth_date": "",
+    "birth_date": null,
     "immigration_date": null,
     "address": {
-      "city": "",
-      "street": "",
-      "house_number": "",
-      "zip_code": ""
+      "city": null,
+      "street": null,
+      "house_number": null,
+      "zip_code": null
     },
     "children": [],
     "phone": null,
@@ -36,7 +36,7 @@
       "daily_income": false,
       "allowance": false,
       "scholarship": false,
-      "start_date": ""
+      "start_date": null
     },
     "additional_income": {
       "monthly_income": false,
@@ -51,10 +51,10 @@
       "insurances_allowance": false
     },
     "spouse": {
-      "first_name": "",
-      "name": "",
-      "id_number": "",
-      "birth_date": "",
+      "first_name": null,
+      "name": null,
+      "id_number": null,
+      "birth_date": null,
       "immigration_date": null,
       "income_type": null
     },
