@@ -29,9 +29,9 @@ class WOTSignature extends Component {
   }
 
   signature = {};
-  image = {};
 
   clear = () => {
+    console.log("here");
     this.setState({ validationMsg: "Signature is required" });
     this.signature.clear();
     this.props.onDraw(null);
