@@ -23,7 +23,7 @@ import { texts } from "../data/WOTApplicationTexts.js";
 import WOTTextFeild from "../custom/WOTTextField.js";
 import WOTRadioButton from "../custom/WOTRadioButton.js";
 import WOTDate from "../custom/WOTDate.js";
-import WOTSelect from "../custom/WOTSelect.js";
+import WOTSearchSelect from "../custom/WOTSearchSelect";
 import WOTSection from "../custom/WOTSection.js";
 import WOTTitle from "../custom/WOTTitle.js";
 import WOTRadioGroup from "../custom/WOTRadioGroup.js";
@@ -123,7 +123,9 @@ class Form101 extends Component {
     this.state = {
       attachments: null,
       employer: null,
-      errors: { employee: null, others: null }
+      errors: { employee: null, others: null },,
+                                                     city: null,
+                                                     settlement: null
     };
     this.restService = new RestService();
     this.signature = null;
@@ -222,6 +224,18 @@ class Form101 extends Component {
     this.setState({ errors: errors });
     return isError;
   };
+
+   setCity = (city) => {
+      this.setState({
+        city: city
+      });
+    }
+
+    setCreditedSettlement = (settlement) => {
+      this.setState({
+        settlement: settlement
+      });
+    }
 
   onSubmit = async values => {
     if (this.validateSubmit(values)) {
@@ -555,9 +569,9 @@ class Form101 extends Component {
                       name="employee.immigration_date"
                       label={texts.immigrationDate}
                     />
-                    <WOTSelect
+                    <WOTSearchSelect
                       size="3"
-                      name="employee.address.city"
+                      onChange={this.setCity}
                       label={texts.city}
                       data={appData.settlements}
                       required={true}
@@ -1124,13 +1138,13 @@ class Form101 extends Component {
                               label="{texts.settlementsince}"
                               required={true}
                             />
-                            <WOTSelect
-                              size="3"
-                              name="others.settlement"
-                              label={texts.settlement}
-                              data={appData.credited_settlements}
-                              required={true}
-                            />
+                            <WOTSearchSelect
+                                                           size="3"
+                                                           onChange={this.setCreditedSettlement}
+                                                           label={texts.settlement}
+                                                           data={appData.credited_settlements}
+                                                           required={true}
+                                                       />
                             <WOTGrid size="4">
                               <Typography
                                 style={{ paddingRight: 10 }}
