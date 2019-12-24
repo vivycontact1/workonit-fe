@@ -25,7 +25,7 @@ class WOTSignature extends Component {
   handleEnd = () => {
     let data = this.signature.toDataURL();
     console.log(data.length);
-    if (data.length > 10000) {
+    if (data.length > 100000) {
       console.log("the signature is too big");
       this.setState({ validationMsg: "the signature is too big" });
     } else {

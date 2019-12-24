@@ -455,7 +455,6 @@ class Form101 extends Component {
                       size="6"
                       name="employee.id.number"
                       label={texts.idNumber}
-                      type="number"
                       required
                     />
                     <WOTGrid size="6">
@@ -671,7 +670,6 @@ class Form101 extends Component {
                               size="4"
                               name={`${name}.idNumber`}
                               label={texts.idNumber}
-                              type="number"
                               required
                             />
                             <WOTDate
@@ -902,7 +900,6 @@ class Form101 extends Component {
                           size="6"
                           name="employee.spouse.id_number"
                           label={texts.idNumber}
-                          type="number"
                           required
                         />
                       </WOTGrid>
@@ -1492,153 +1489,195 @@ class Form101 extends Component {
                     <WOTCheckBox
                       size="12"
                       label={texts.attachEditTaxCoordination}
-                      name="employee.is_tax_coordination"
+                      name="others.is_tax_coordination"
                     ></WOTCheckBox>
-                    <WOTRadioGroup>
-                      <WOTRadioButton
-                        size="12"
-                        label={
-                          texts.noIncomeFromBeginningOfYearTillThisEmployer
-                        }
-                        name="employee.tax_coordination"
-                        value="NO_INCOME_UNTIL_STARTING_CURRENT_WORK"
-                      />
-                      <WOTRadioButton
-                        size="12"
-                        label={texts.haveAddlSalary}
-                        name="employee.tax_coordination"
-                        value="ADDITIONAL_JOBS_SALARY_INCOME"
-                        onClick={() => {
-                          if (
-                            !values.additional_employers ||
-                            values.additional_employers.length === 0
-                          ) {
-                            push("additional_employers", undefined);
-                          }
-                        }}
-                      />
-                      <WOTRadioButton
-                        size="12"
-                        label={texts.hasAssessmentOfficerApproval}
-                        name="employee.tax_coordination"
-                        value="INCOME_TAX_ASSESSOR_APPROVAL"
-                      />
-                    </WOTRadioGroup>
-
-                    <FieldArray name="additional_employers">
-                      {({ fields }) =>
-                        fields.map((name, index) => (
-                          <Fragment key={name}>
-                            {values.employee.tax_coordination ===
-                            "ADDITIONAL_JOBS_SALARY_INCOME" ? (
-                              <Grid
-                                container
-                                alignItems="flex-start"
-                                key={name}
-                              >
-                                <Grid item xs={12}>
-                                  <Tooltip title="Remove Employer">
-                                    <CancelIcon
-                                      onClick={() => fields.remove(index)}
-                                      style={{ fontSize: "30px", color: "red" }}
-                                    ></CancelIcon>
-                                  </Tooltip>
-                                </Grid>
-                                <WOTTextFeild
-                                  size="4"
-                                  name={`${name}.name`}
-                                  label={texts.name}
-                                  required
-                                />
-                                <WOTTextFeild
-                                  size="4"
-                                  name={`${name}.address`}
-                                  label={texts.address}
-                                  required
-                                />
-                                <WOTTextFeild
-                                  size="4"
-                                  name={`${name}.deduction_file_number`}
-                                  label={texts.deductionFileNumber}
-                                  required
-                                />
-                                <WOTRadioGroup>
-                                  <WOTRadioButton
-                                    size="12"
-                                    label={texts.working}
-                                    name={`${name}.income_type`}
-                                    value="WORK"
-                                  />
-                                  <WOTRadioButton
-                                    size="12"
-                                    label={texts.allowance}
-                                    name={`${name}.income_type`}
-                                    value="ALLOWANCE"
-                                  />
-                                  <WOTRadioButton
-                                    size="12"
-                                    label={texts.scholarship}
-                                    name={`${name}.income_type`}
-                                    value="SCHOLARSHIP"
-                                  />
-                                  <WOTRadioButton
-                                    size="12"
-                                    label={texts.other}
-                                    name={`${name}.income_type`}
-                                    value="OTHER"
-                                  />
-                                </WOTRadioGroup>
-                                <WOTTextFeild
-                                  size="4"
-                                  name={`${name}.total_monthly_salary`}
-                                  label={texts.monthlyIncome}
-                                  type="number"
-                                  required
-                                />
-                                <WOTTextFeild
-                                  size="4"
-                                  name={`${name}.deducted_tax`}
-                                  label={texts.taxDeducted}
-                                  type="number"
-                                  required
-                                />
-                                <WOTGrid>
-                                  <Typography
-                                    variant="body2"
-                                    color="textPrimary"
-                                  >
-                                    {texts.salaryProofMsg}
-                                  </Typography>
-                                  <WOTFileUpload
-                                    uuid={uuid}
-                                    type={"AdditionalEmployer" + index}
-                                    action={this.uploadHandler}
-                                  />
-                                </WOTGrid>
-                              </Grid>
-                            ) : null}
-                          </Fragment>
-                        ))
-                      }
-                    </FieldArray>
-                    <Grid item xs={12}>
-                      <Tooltip title="Add Employer">
-                        <AddCircleIcon
-                          onClick={() => {
-                            if (
-                              values.additional_employers &&
-                              values.additional_employers.length < 3
-                            ) {
-                              push("additional_employers", undefined);
+                    {values.others.is_tax_coordination ? (
+                      <Fragment>
+                        <WOTRadioGroup>
+                          <WOTRadioButton
+                            size="12"
+                            label={
+                              texts.noIncomeFromBeginningOfYearTillThisEmployer
                             }
-                          }}
-                          style={{ fontSize: "30px", color: "green" }}
-                        ></AddCircleIcon>
-                      </Tooltip>
-                    </Grid>
-                    <FormLabel component="legend">
-                      {texts.reasonForRequest}
-                    </FormLabel>
+                            name="others.tax_coordination"
+                            value="NO_INCOME_UNTIL_STARTING_CURRENT_WORK"
+                          />
+                          <WOTRadioButton
+                            size="12"
+                            label={texts.haveAddlSalary}
+                            name="others.tax_coordination"
+                            value="ADDITIONAL_JOBS_SALARY_INCOME"
+                            onClick={() => {
+                              if (
+                                !values.additional_employers ||
+                                values.additional_employers.length === 0
+                              ) {
+                                push("additional_employers", undefined);
+                              }
+                            }}
+                          />
+                          <WOTRadioButton
+                            size="12"
+                            label={texts.hasAssessmentOfficerApproval}
+                            name="others.tax_coordination"
+                            value="INCOME_TAX_ASSESSOR_APPROVAL"
+                          />
+                        </WOTRadioGroup>
+                        {values.others.tax_coordination ==
+                        "NO_INCOME_UNTIL_STARTING_CURRENT_WORK" ? (
+                          <Fragment>
+                            <Typography variant="body2" color="textPrimary">
+                              {texts.taxCoordinationNoIncomeProof}
+                            </Typography>
+
+                            <WOTFileUpload
+                              uuid={uuid}
+                              type="tax_coordination"
+                              action={this.uploadHandler}
+                            />
+                            <Typography variant="body2" color="textSecondary">
+                              {texts.taxCoordinationNoIncomeNote}
+                            </Typography>
+                          </Fragment>
+                        ) : null}
+
+                        {values.others.tax_coordination ==
+                        "INCOME_TAX_ASSESSOR_APPROVAL" ? (
+                          <Fragment>
+                            <Typography variant="body2" color="textPrimary">
+                              {texts.taxCoordinationTaxAccessorApproval}
+                            </Typography>
+
+                            <WOTFileUpload
+                              uuid={uuid}
+                              type="tax_coordination"
+                              action={this.uploadHandler}
+                            />
+                          </Fragment>
+                        ) : null}
+
+                        <FieldArray name="additional_employers">
+                          {({ fields }) =>
+                            fields.map((name, index) => (
+                              <Fragment key={name}>
+                                {values.others.tax_coordination ===
+                                "ADDITIONAL_JOBS_SALARY_INCOME" ? (
+                                  <Grid
+                                    container
+                                    alignItems="flex-start"
+                                    key={name}
+                                  >
+                                    <Grid item xs={12}>
+                                      <Tooltip title="Remove Employer">
+                                        <CancelIcon
+                                          onClick={() => fields.remove(index)}
+                                          style={{
+                                            fontSize: "30px",
+                                            color: "red",
+                                            margin: "15px"
+                                          }}
+                                        ></CancelIcon>
+                                      </Tooltip>
+                                    </Grid>
+                                    <WOTTextFeild
+                                      size="4"
+                                      name={`${name}.name`}
+                                      label={texts.name}
+                                      required
+                                    />
+                                    <WOTTextFeild
+                                      size="4"
+                                      name={`${name}.address`}
+                                      label={texts.address}
+                                      required
+                                    />
+                                    <WOTTextFeild
+                                      size="4"
+                                      name={`${name}.deduction_file_number`}
+                                      label={texts.deductionFileNumber}
+                                      required
+                                    />
+                                    <WOTRadioGroup>
+                                      <WOTRadioButton
+                                        size="12"
+                                        label={texts.working}
+                                        name={`${name}.income_type`}
+                                        value="WORK"
+                                      />
+                                      <WOTRadioButton
+                                        size="12"
+                                        label={texts.allowance}
+                                        name={`${name}.income_type`}
+                                        value="ALLOWANCE"
+                                      />
+                                      <WOTRadioButton
+                                        size="12"
+                                        label={texts.scholarship}
+                                        name={`${name}.income_type`}
+                                        value="SCHOLARSHIP"
+                                      />
+                                      <WOTRadioButton
+                                        size="12"
+                                        label={texts.other}
+                                        name={`${name}.income_type`}
+                                        value="OTHER"
+                                      />
+                                    </WOTRadioGroup>
+                                    <WOTTextFeild
+                                      size="4"
+                                      name={`${name}.total_monthly_salary`}
+                                      label={texts.monthlyIncome}
+                                      required
+                                    />
+                                    <WOTTextFeild
+                                      size="4"
+                                      name={`${name}.deducted_tax`}
+                                      label={texts.taxDeducted}
+                                      required
+                                    />
+                                    <WOTGrid>
+                                      <Typography
+                                        variant="body2"
+                                        color="textPrimary"
+                                      >
+                                        {texts.salaryProofMsg}
+                                      </Typography>
+                                      <WOTFileUpload
+                                        uuid={uuid}
+                                        type={"AdditionalEmployer" + index}
+                                        action={this.uploadHandler}
+                                      />
+                                    </WOTGrid>
+                                  </Grid>
+                                ) : null}
+                              </Fragment>
+                            ))
+                          }
+                        </FieldArray>
+                        {values.others.tax_coordination ===
+                        "ADDITIONAL_JOBS_SALARY_INCOME" ? (
+                          <Grid item xs={12}>
+                            <Tooltip title="Add Employer">
+                              <AddCircleIcon
+                                onClick={() => {
+                                  if (
+                                    values.additional_employers &&
+                                    values.additional_employers.length < 3
+                                  ) {
+                                    push("additional_employers", undefined);
+                                  }
+                                }}
+                                style={{
+                                  fontSize: "30px",
+                                  color: "green",
+                                  margin: "15px"
+                                }}
+                              ></AddCircleIcon>
+                            </Tooltip>
+                          </Grid>
+                        ) : null}
+                      </Fragment>
+                    ) : null}
                   </WOTSection>
                   <WOTSection title={texts.sectionDisclaimer}>
                     <WOTBoxWrapper>
@@ -1686,7 +1725,9 @@ class Form101 extends Component {
                       wordWrap: "break-word"
                     }}
                   >
-                    "Employee :"{JSON.stringify(values)}
+                    "others :"{JSON.stringify(values.others)}
+                    "additional_employers :"
+                    {JSON.stringify(values.additional_employers)}
                   </span>
                 </form>
               )}
