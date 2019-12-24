@@ -123,9 +123,9 @@ class Form101 extends Component {
     this.state = {
       attachments: null,
       employer: null,
-      errors: { employee: null, others: null },,
-                                                     city: null,
-                                                     settlement: null
+      errors: { employee: null, others: null },
+      city: null,
+      settlement: null
     };
     this.restService = new RestService();
     this.signature = null;
@@ -225,17 +225,17 @@ class Form101 extends Component {
     return isError;
   };
 
-   setCity = (city) => {
-      this.setState({
-        city: city
-      });
-    }
+  setCity = city => {
+    this.setState({
+      city: city
+    });
+  };
 
-    setCreditedSettlement = (settlement) => {
-      this.setState({
-        settlement: settlement
-      });
-    }
+  setCreditedSettlement = settlement => {
+    this.setState({
+      settlement: settlement
+    });
+  };
 
   onSubmit = async values => {
     if (this.validateSubmit(values)) {
@@ -269,6 +269,10 @@ class Form101 extends Component {
   getPostData = values => {
     let employee = {};
     employee = values.employee;
+
+    //from state
+    employee.city = this.state.city;
+
     //exemption reasons
     let reasons = values.exemptionreasons;
     if (reasons) {
@@ -325,7 +329,7 @@ class Form101 extends Component {
       employee.exemption.settlement_since = transformDate(
         values.others.settlement_since
       );
-      employee.exemption.settlement = transformDate(values.others.settlement);
+      employee.exemption.settlement = this.state.settlement;
     }
 
     if (!values.exemptionreasons.IMMIGRANT_OR_RETURNING_RESIDENT) {
@@ -1139,12 +1143,12 @@ class Form101 extends Component {
                               required={true}
                             />
                             <WOTSearchSelect
-                                                           size="3"
-                                                           onChange={this.setCreditedSettlement}
-                                                           label={texts.settlement}
-                                                           data={appData.credited_settlements}
-                                                           required={true}
-                                                       />
+                              size="3"
+                              onChange={this.setCreditedSettlement}
+                              label={texts.settlement}
+                              data={appData.credited_settlements}
+                              required={true}
+                            />
                             <WOTGrid size="4">
                               <Typography
                                 style={{ paddingRight: 10 }}
