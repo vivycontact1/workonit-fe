@@ -83,6 +83,6 @@ export const validateId = str => {
     if (incNum > 9) incNum -= 9;
     mone += incNum;
   }
-  if (mone % 10 == 0) return null;
+  if (mone % 10 === 0) return null;
   else return result;
 };
