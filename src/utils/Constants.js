@@ -56,3 +56,33 @@ export const contentTypes = {
   jpeg: "image/jpeg,",
   gif: "image/gif"
 };
+
+export const validateId = str => {
+  if (!str) {
+    return "Required";
+  }
+  let result = "This is not a valid ID";
+  //INPUT VALIDATION
+
+  // Just in case -> convert to string
+  var IDnum = String(str);
+
+  if (isNaN(IDnum)) {
+    return result;
+  }
+
+  // Validate correct input
+  if (IDnum.length > 9 || IDnum.length < 5) return result;
+
+  // CHECK THE ID NUMBER
+  var mone = 0,
+    incNum;
+  for (var i = 0; i < 9; i++) {
+    incNum = Number(IDnum.charAt(i));
+    incNum *= (i % 2) + 1;
+    if (incNum > 9) incNum -= 9;
+    mone += incNum;
+  }
+  if (mone % 10 == 0) return null;
+  else return result;
+};
