@@ -3,7 +3,6 @@ import SignaturePad from "react-signature-canvas";
 import { Grid, Button } from "@material-ui/core";
 import sizes from "./../utils/sizes.json";
 import { texts } from "../data/WOTApplicationTexts.js";
-import { ValidationMsg } from "../utils/ComponentUtils.js";
 
 class WOTSignature extends Component {
   constructor(props) {
