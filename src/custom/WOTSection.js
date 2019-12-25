@@ -28,7 +28,11 @@ export default function WOTSection(props) {
         </Typography>
       </CardContent>
       <CardContent>
-        <Grid container alignItems="flex-start">
+        <Grid
+          container
+          alignItems="flex-start"
+          style={{ color: props.error ? "red" : null }}
+        >
           {props.children}
         </Grid>
       </CardContent>

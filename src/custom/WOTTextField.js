@@ -3,7 +3,7 @@ import { Grid, Typography } from "@material-ui/core";
 import { Field } from "react-final-form";
 import { TextField } from "final-form-material-ui";
 import sizes from "./../utils/sizes.json";
-import { required } from "./../utils/Constants.js";
+import { required } from "./../utils/ComponentUtils.js";
 
 export default class WOTTextFeild extends Component {
   constructor(props) {

@@ -1,7 +1,6 @@
 import React from "react";
 import { Grid, FormLabel, RadioGroup, FormControl } from "@material-ui/core";
 import sizes from "./../utils/sizes.json";
-import { ValidationMsg } from "../utils/ComponentUtils.js";
 
 export default function WOTRadioGroup(props) {
   var size = props.size == null ? "12" : props.size;
@@ -14,15 +13,12 @@ export default function WOTRadioGroup(props) {
       md={sizes[size].md}
       lg={sizes[size].lg}
       xl={sizes[size].xl}
-      style={{ padding: 5 }}
+      style={{ padding: 5, color: props.error ? "red" : null }}
     >
       <FormControl component="fieldset">
         <FormLabel component="legend" style={labelStyle}>
           {props.label}
         </FormLabel>
-        {props.validationMsg ? (
-          <ValidationMsg msg={props.validationMsg} />
-        ) : null}
         <RadioGroup row>{props.children}</RadioGroup>
       </FormControl>
     </Grid>

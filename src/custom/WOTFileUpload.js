@@ -60,7 +60,6 @@ class WOTFileUpload extends Component {
         }
       )
       .then(response => {
-        console.log(response);
         s3url = response.data.url;
         formValues = response.data.fields;
 
@@ -102,13 +101,6 @@ class WOTFileUpload extends Component {
         headers: { "Content-Type": contentTypes.pdf }
       })
       .then(response => {
-        console.log(response);
-
-        // setTimeout(() => {
-        //   this.setState({
-        //     uploading: false
-        //   });
-        // }, 2000);
         this.setState({
           uploading: false
         });
@@ -136,7 +128,7 @@ class WOTFileUpload extends Component {
     this.restService
       .delete("http://localhost:8080/delete/" + this.state.fileObj.name)
       .then(response => {
-        console.log("File " + this.state.fileName + " is deleted");
+        console.log("File " + this.state.fileObj.name + " is deleted");
         this.setState({
           uploading: false,
           displayName: null,

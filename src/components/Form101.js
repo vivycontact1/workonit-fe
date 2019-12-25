@@ -33,89 +33,21 @@ import WOTBoxWrapper from "../custom/WOTBoxWrapper.js";
 import WOTMessage from "../custom/WOTMessage.js";
 import WOTGrid from "../custom/WOTGrid.js";
 import WOTFileUpload from "../custom/WOTFileUpload.js";
-import { validateEmail, validateId } from "../utils/Constants.js";
 import RestService from "../services/RestService.js";
 import WOTSignature from "../custom/WOTSignature.js";
 import { contentTypes, baseUrl } from "./../utils/Constants.js";
+import {
+  ValidationMsg,
+  transformData,
+  validateEmail,
+  validateId,
+  getAdditionalYear,
+  validParent,
+  youngAge,
+  childNotInCustody
+} from "../utils/ComponentUtils.js";
 
 const uuid = window.location.pathname.split("form101/").pop();
-
-const currentDate = new Date();
-
-const transformDate = date => {
-  return date && date instanceof Date ? date.toISOString().split("T")[0] : date;
-};
-
-const getAdditionalYear = () => {
-  if (currentDate.getMonth() === 11) {
-    return currentDate.getFullYear() + 1;
-  } else if (currentDate.getMonth() === 0) {
-    return currentDate.getFullYear() - 1;
-  }
-  return null;
-};
-
-const validParent = children => {
-  let validParent = false;
-  if (children) {
-    for (var key in children) {
-      if (children[key] && validChild(children[key])) {
-        validParent = true;
-      }
-    }
-    return validParent;
-  }
-};
-
-const validChild = child => {
-  if (child.name && child.idNumber && child.birth_date) {
-    var date = new Date(child.birth_date);
-    return currentDate.getFullYear() - date.getFullYear() < 19;
-  }
-  return false;
-};
-
-const youngAge = (maleBirthDate, femaleBirthDate) => {
-  let mAge = 0;
-  let fAge = 0;
-  if (maleBirthDate) {
-    mAge = currentDate.getFullYear() - new Date(maleBirthDate).getFullYear();
-  }
-  if (femaleBirthDate) {
-    fAge = currentDate.getFullYear() - new Date(femaleBirthDate).getFullYear();
-  }
-
-  return (
-    !(mAge < 16 || mAge >= 18) &&
-    (!femaleBirthDate || !(fAge < 16 || fAge >= 18))
-  );
-};
-
-/*const validChildren = children => {
-  let valid = false;
-  if (children) {
-    for (var key in children) {
-      if (children[key] && !valid) {
-        var date = new Date(children[key].birth_date);
-        console.log(new Date().getFullYear() - date.getFullYear() >= 19);
-        valid = new Date().getFullYear() - date.getFullYear() >= 19;
-      }
-    }
-  }
-  return valid;
-};*/
-
-const childNotInCustody = children => {
-  //child not in custody
-  if (children) {
-    for (var key in children) {
-      if (children[key] && !children[key].custody) {
-        return true;
-      }
-    }
-  }
-  return false;
-};
 
 class Form101 extends Component {
   constructor(props) {
@@ -123,7 +55,7 @@ class Form101 extends Component {
     this.state = {
       attachments: null,
       employer: null,
-      errors: { employee: null, others: null },
+      errors: { employee: {}, others: {} },
       city: null,
       settlement: null
     };
@@ -135,13 +67,14 @@ class Form101 extends Component {
     this.isValidParent = false;
     this.isChildNotInCustody = true;
     this.isYoungAge = false;
-    this.currentYear = currentDate.getFullYear();
-    this.additionalYear = getAdditionalYear();
 
     /*bindings*/
     this.uploadHandler = this.uploadHandler.bind(this);
     this.handleSignature = this.handleSignature.bind(this);
     this.signatureValidationMsg = null;
+    this.currentDate = new Date();
+    this.currentYear = this.currentDate.getFullYear();
+    this.additionalYear = getAdditionalYear(this.currentDate);
     this.attachments = {};
 
     /*services */
@@ -159,7 +92,7 @@ class Form101 extends Component {
     }
 
     await this.restService
-      .get("https://forms.workonit.app/employer/" + uuid)
+      .get(baseUrl + "/employer/" + uuid)
       .then(response => {
         this.setState({ employer: response.data });
         return response.data;
@@ -200,34 +133,151 @@ class Form101 extends Component {
     //signature
     if (!this.signature) {
       isError = true;
+      if (!this.state.signatureValidationMsg) {
+        this.setState({ signatureValidationMsg: "Signature is Required" });
+      }
     }
 
+    //city
+    if (!this.state.city) {
+      isError = true;
+      errors.cityMsg = "Required";
+    }
     if (!values.employee.gender) {
-      errors.employee["gender"] = "Required";
+      errors.employee["gender"] = true;
       isError = true;
     }
     if (!values.employee.marital_status) {
-      errors.employee["marital_status"] = "Required";
+      errors.employee["marital_status"] = true;
       isError = true;
     }
-    if (values.exemptionreasons.IMMIGRANT_OR_RETURNING_RESIDENT) {
-      if (!values.others.immigrant_or_returning_resident) {
-        errors.others["immigrant_or_returning_resident"] = "Required";
+    if (!values.employee.israeli_resident) {
+      errors.employee["israeli_resident"] = true;
+      isError = true;
+    }
+    if (!values.employee.kibbutz_member) {
+      errors.employee["kibbutz_member"] = true;
+      isError = true;
+    }
+    if (!values.is_health_fund) {
+      errors["is_health_fund"] = true;
+      isError = true;
+    }
+
+    if (values.is_health_fund === "true") {
+      if (!values.employee.health_fund) {
+        errors.employee["health_fund"] = true;
         isError = true;
       }
     }
 
-    if (values.is_additional_income === "true") {
-      if (values.employee.additional_income.utilize_additional_credits) {
-        errors.employee.additional_income.utilize_additional_credits =
-          "Required";
+    //current income
+    if (values.employee.current_employer_income) {
+      if (
+        !(
+          values.employee.current_employer_income.monthly_income ||
+          values.employee.current_employer_income.additional_income ||
+          values.employee.current_employer_income.partial_income ||
+          values.employee.current_employer_income.daily_income ||
+          values.employee.current_employer_income.allowance ||
+          values.employee.current_employer_income.scholarship
+        )
+      ) {
+        errors["current_employer_income"] = true;
+        isError = true;
+      }
+      if (this.differentIncomeCounter > 1) {
+        isError = true;
       }
     }
 
+    if (
+      values.is_additional_income === "true" &&
+      values.employee.additional_income
+    ) {
+      if (
+        !(
+          values.employee.additional_income.monthly_income ||
+          values.employee.additional_income.additional_income ||
+          values.employee.additional_income.partial_income ||
+          values.employee.additional_income.daily_income ||
+          values.employee.additional_income.allowance ||
+          values.employee.additional_income.scholarship ||
+          values.employee.additional_income.is_additional_income_source
+        )
+      ) {
+        errors["additional_income"] = true;
+        isError = true;
+      }
+      if (this.differentIncomeCounter > 1) {
+        isError = true;
+      }
+      if (!values.employee.additional_income.utilize_additional_credits) {
+        errors.employee["utilize_additional_credits"] = true;
+      }
+    }
+
+    //spouse
+    if (
+      values.employee.marital_status === "MARRIED" &&
+      values.employee.spouse
+    ) {
+      if (!values.employee.spouse.is_income_type) {
+        errors.employee["spouse_is_income_type"] = true;
+        isError = true;
+      }
+      if (
+        values.employee.spouse.is_income_type === "true" &&
+        (!values.employee.spouse.income_type ||
+          (!values.employee.spouse.income_type.WORK_OR_ALLOWANCE &&
+            !values.employee.spouse.income_type.DIFFERENT_INCOME))
+      ) {
+        errors.employee["spouse_income_type"] = true;
+        isError = true;
+      }
+    }
+    //exemptions
+    if (values.exemptionreasons.CREDITED_SETTLEMENT) {
+      if (!this.state.settlement) {
+        isError = true;
+        errors.settlementMsg = "Required";
+      }
+    }
+
+    if (values.exemptionreasons.IMMIGRANT_OR_RETURNING_RESIDENT) {
+      if (!values.others.immigrant_or_returning_resident) {
+        errors.others["immigrant_or_returning_resident"] = true;
+        isError = true;
+      }
+    }
+
+    //tax_coordination
+    if (values.others.is_tax_coordination) {
+      if (!values.others.tax_coordination) {
+        errors.others["tax_coordination"] = true;
+        isError = true;
+      }
+    }
+
+    if (values.additional_employers) {
+      for (var index in values.additional_employers) {
+        if (
+          values.additional_employers[index] &&
+          !values.additional_employers[index].income_type
+        ) {
+          errors["additional_employers_income"] = true;
+          isError = true;
+          break;
+        }
+      }
+    }
+
+    //signature
     if (!this.signature) {
       isError = true;
     }
     this.setState({ errors: errors });
+    console.log(JSON.stringify(errors));
     return isError;
   };
 
@@ -248,9 +298,15 @@ class Form101 extends Component {
       return;
     }
 
-    let employee = this.getPostData(values);
+    let data = transformData(
+      values,
+      this.state.city,
+      this.signature,
+      this.state.settlement,
+      this.attachments
+    );
 
-    let data = { year: values.year, employee: employee };
+    console.log(JSON.stringify(data));
 
     /*post form data to backend*/
     await this.restService
@@ -258,177 +314,19 @@ class Form101 extends Component {
         headers: { "Content-Type": contentTypes.json }
       })
       .then(response => {
-        console.log(response);
+        if (response.data && response.data.id) {
+          window.location.href =
+            baseUrl + "/form101/" + response.data.id + "/pdf";
+        }
       })
       .catch(function(error) {
         console.log(error);
         if (error.response) {
-          console.log("Error Calling backend: ", error.response.status);
+          console.log("Error Calling backend: ", error.response);
         } else {
           console.log("Upload error. HTTP error/status code=", error.message);
         }
       });
-  };
-
-  getPostData = values => {
-    let employee = {};
-    employee = values.employee;
-
-    //from state
-    employee.city = this.state.city;
-
-    //exemption reasons
-    let reasons = values.exemptionreasons;
-    if (reasons) {
-      employee.exemption.reasons = [];
-      for (var r in reasons) {
-        if (reasons[r]) employee.exemption.reasons.push(r);
-      }
-    } else {
-      employee.exemption.reasons = null;
-    }
-
-    //transform dates
-
-    employee.birth_date = transformDate(employee.birth_date);
-    employee.immigration_date = transformDate(employee.immigration_date);
-
-    if (employee.current_employer_income) {
-      employee.current_employer_income.start_date = transformDate(
-        employee.current_employer_income.start_date
-      );
-    }
-    if (values.employee.marital_status !== "MARRIED") {
-      employee.spouse = null;
-    }
-
-    if (!values.is_additional_income === "true") {
-      employee.additional_income = null;
-    }
-
-    if (employee.spouse) {
-      employee.spouse.birth_date = transformDate(employee.spouse.birth_date);
-      employee.spouse.immigration_date = transformDate(
-        employee.spouse.immigration_date
-      );
-    }
-
-    if (values.children) {
-      for (var c in values.children) {
-        let child = values.children[c];
-        child.birth_date = transformDate(child.birth_date);
-      }
-    }
-    employee.children = values.children;
-
-    //other exemption fields
-    if (!values.exemptionreasons.CREDITED_SETTLEMENT) {
-      if (employee.exemption.settlement_since) {
-        delete employee.exemption.settlement_since;
-      }
-      if (employee.exemption.settlement) {
-        delete employee.exemption.settlement;
-      }
-    } else {
-      employee.exemption.settlement_since = transformDate(
-        values.others.settlement_since
-      );
-      employee.exemption.settlement = this.state.settlement;
-    }
-
-    if (!values.exemptionreasons.IMMIGRANT_OR_RETURNING_RESIDENT) {
-      if (employee.exemption.immigrant_or_returning_resident) {
-        delete employee.exemption.immigrant_or_returning_resident;
-      }
-      if (employee.exemption.immigrant_or_returning_resident_since) {
-        delete employee.exemption.immigrant_or_returning_resident_since;
-      }
-      if (employee.exemption.immigrant_or_returning_resident_no_income_until) {
-        delete employee.exemption
-          .immigrant_or_returning_resident_no_income_until;
-      }
-    } else {
-      employee.exemption.immigrant_or_returning_resident =
-        values.others.immigrant_or_returning_resident;
-      employee.exemption.immigrant_or_returning_resident_since = transformDate(
-        values.others.immigrant_or_returning_resident_since
-      );
-      employee.exemption.immigrant_or_returning_resident_no_income_until = transformDate(
-        values.others.immigrant_or_returning_resident_no_income_until
-      );
-    }
-
-    if (!values.exemptionreasons.DISCHARGED_SERVICE) {
-      if (employee.exemption.start_service) {
-        delete employee.exemption.start_service;
-      }
-      if (employee.exemption.end_service) {
-        delete employee.exemption.end_service;
-      }
-    } else {
-      employee.exemption.start_service = transformDate(
-        values.others.start_service
-      );
-      employee.exemption.end_service = transformDate(values.others.end_service);
-    }
-
-    //tax_coordination
-    if (values.others.is_tax_coordination) {
-      employee.tax_coordination = {};
-      employee.tax_coordination["reason"] = values.others.tax_coordination;
-      employee.tax_coordination["additional_employers"] =
-        values.additional_employers;
-    } else {
-      employee.tax_coordination = null;
-    }
-
-    //attachments
-    if (this.attachments) {
-      let attachments = this.attachments;
-      if (attachments["id"]) {
-        //values.employee.id.attachment.type = attachments["id"].type;
-        values.employee.id.attachment = {};
-        values.employee.id.attachment.file_name = attachments["id"].file_name;
-        values.employee.id.attachment.signed_object =
-          attachments["id"].signed_object;
-        delete attachments["id"];
-      } else {
-        values.employee.id.attachment = null;
-      }
-      if (values.others.is_tax_coordination) {
-        if (
-          values.others.tax_coordination &&
-          values.others.tax_coordination !== "ADDITIONAL_JOBS_SALARY_INCOME"
-        ) {
-          employee.tax_coordination["attachment"] = {};
-          employee.tax_coordination.attachment.file_name =
-            attachments["tax_coordination"].file_name;
-          employee.tax_coordination.attachment.signed_object =
-            attachments["tax_coordination"].signed_object;
-          delete attachments["tax_coordination"];
-          employee.tax_coordination.additional_employers = [];
-        } else if (
-          values.others.tax_coordination === "ADDITIONAL_JOBS_SALARY_INCOME"
-        ) {
-          for (var e in employee.tax_coordination.additional_employers) {
-            employee.tax_coordination.additional_employers[e].attachment =
-              attachments[e];
-            delete attachments[e];
-            employee.tax_coordination["attachment"] = null;
-          }
-        }
-      }
-      for (var k in attachments) {
-        if (attachments.hasOwnProperty(k)) {
-          values.employee.exemption.attachments.push(attachments[k]);
-        }
-      }
-    }
-
-    //signature
-    employee.signature = this.signature;
-
-    return employee;
   };
 
   validate = values => {
@@ -448,7 +346,16 @@ class Form101 extends Component {
   };
 
   handleSignature(data) {
-    this.signature = data;
+    let msg = null;
+    this.signature = null;
+    if (!data) {
+      msg = "Signature is Required";
+    } else if (data.length > 5000) {
+      msg = "the signature is too big";
+    } else {
+      this.signature = data;
+    }
+    this.setState({ signatureValidationMsg: msg });
   }
 
   render() {
@@ -543,7 +450,6 @@ class Form101 extends Component {
                       label={texts.firstName}
                       note={texts.employeeFirstNameNote}
                       required
-                      validate
                     />
                     <WOTTextFeild
                       size="6"
@@ -584,7 +490,9 @@ class Form101 extends Component {
                       label={texts.city}
                       data={appData.settlements}
                       required={true}
-                    />
+                    >
+                      <ValidationMsg msg={this.state.errors.cityMsg} />
+                    </WOTSearchSelect>
                     <WOTTextFeild
                       size="3"
                       name="employee.address.street"
@@ -622,11 +530,10 @@ class Form101 extends Component {
                     />
                     <WOTRadioGroup
                       size="3"
-                      label={texts.gender}
-                      validationMsg={
-                        !values.employee.gender && this.state.errors.employee
-                          ? this.state.errors.employee.gender
-                          : null
+                      label={texts.gender + "*"}
+                      error={
+                        !values.employee.gender &&
+                        this.state.errors.employee.gender
                       }
                     >
                       <WOTRadioButton
@@ -642,18 +549,16 @@ class Form101 extends Component {
                     </WOTRadioGroup>
                     <WOTRadioGroup
                       size="3"
-                      label={texts.maritalStatus}
-                      validationMsg={
+                      label={texts.maritalStatus + "*"}
+                      error={
                         !values.employee.marital_status &&
-                        this.state.errors.employee
-                          ? this.state.errors.employee.marital_status
-                          : null
+                        this.state.errors.employee.marital_status
                       }
                     >
                       <WOTRadioButton
                         label={texts.single}
                         name="employee.marital_status"
-                        value="SINGLE"
+                        value="BACHELOR"
                       />
                       <WOTRadioButton
                         label={texts.married}
@@ -663,7 +568,7 @@ class Form101 extends Component {
                       <WOTRadioButton
                         label={texts.divorcee}
                         name="employee.marital_status"
-                        value="DIVORCEE"
+                        value="DIVORCED"
                       />
                       <WOTRadioButton
                         label={texts.widower}
@@ -673,10 +578,10 @@ class Form101 extends Component {
                       <WOTRadioButton
                         label={texts.seperate}
                         name="employee.marital_status"
-                        value="SEPERATE"
+                        value="SEPARATED"
                       />
                       {values.employee &&
-                      values.employee.marital_status === "SEPERATE" ? (
+                      values.employee.marital_status === "SEPARATED" ? (
                         <WOTFileUpload
                           uuid={uuid}
                           type="seperate"
@@ -684,7 +589,14 @@ class Form101 extends Component {
                         />
                       ) : null}
                     </WOTRadioGroup>
-                    <WOTRadioGroup size="2" label={texts.israeliResident}>
+                    <WOTRadioGroup
+                      size="2"
+                      label={texts.israeliResident + "*"}
+                      error={
+                        !values.employee.israeli_resident &&
+                        this.state.errors.employee.israeli_resident
+                      }
+                    >
                       <WOTRadioButton
                         label={texts.yes}
                         name="employee.israeli_resident"
@@ -696,7 +608,14 @@ class Form101 extends Component {
                         value="false"
                       />
                     </WOTRadioGroup>
-                    <WOTRadioGroup size="2" label={texts.kibbutzMember}>
+                    <WOTRadioGroup
+                      size="2"
+                      label={texts.kibbutzMember + "*"}
+                      error={
+                        !values.employee.kibbutz_member &&
+                        this.state.errors.employee.kibbutz_member
+                      }
+                    >
                       <WOTRadioButton
                         label={texts.yes}
                         name="employee.kibbutz_member"
@@ -708,7 +627,14 @@ class Form101 extends Component {
                         value="false"
                       />
                     </WOTRadioGroup>
-                    <WOTRadioGroup size="2" label={texts.healthFund}>
+                    <WOTRadioGroup
+                      size="2"
+                      label={texts.healthFund + "*"}
+                      error={
+                        !values.is_health_fund &&
+                        this.state.errors.is_health_fund
+                      }
+                    >
                       <WOTRadioButton
                         label={texts.yes}
                         name="is_health_fund"
@@ -725,7 +651,13 @@ class Form101 extends Component {
                         }}
                       />
                       {values.employee && values.is_health_fund === "true" ? (
-                        <WOTRadioGroup label={texts.healthFundCashierName}>
+                        <WOTRadioGroup
+                          label={texts.healthFundCashierName + "*"}
+                          error={
+                            !values.employee.health_fund &&
+                            this.state.errors.employee.health_fund
+                          }
+                        >
                           <WOTRadioButton
                             label={texts.healthFundCashierGeneral}
                             name="employee.health_fund"
@@ -771,7 +703,7 @@ class Form101 extends Component {
                             />
                             <WOTTextFeild
                               size="4"
-                              name={`${name}.idNumber`}
+                              name={`${name}.id_number`}
                               label={texts.idNumber}
                               validator={validateId}
                               required
@@ -787,6 +719,11 @@ class Form101 extends Component {
                               label={texts.custodyCheckBox}
                               name={`${name}.custody`}
                             />
+                            <Fragment>
+                              {values.children[index]
+                                ? (values.children[index].custody = false)
+                                : null}
+                            </Fragment>
 
                             {values.children && values.children[index] ? (
                               values.children[index].custody ? (
@@ -812,10 +749,25 @@ class Form101 extends Component {
                       </Tooltip>
                     </Grid>
                   </WOTSection>
-                  <WOTSection title={texts.sectionEmployerIncome}>
+                  <WOTSection
+                    title={texts.sectionEmployerIncome}
+                    error={
+                      !(
+                        values.employee.current_employer_income
+                          .monthly_income ||
+                        values.employee.current_employer_income
+                          .additional_income ||
+                        values.employee.current_employer_income
+                          .partial_income ||
+                        values.employee.current_employer_income.daily_income ||
+                        values.employee.current_employer_income.allowance ||
+                        values.employee.current_employer_income.scholarship
+                      ) && this.state.errors.current_employer_income
+                    }
+                  >
                     <Grid item xs={12}>
                       <FormLabel component="legend">
-                        {texts.employerIncomeAccept}
+                        {texts.employerIncomeAccept + "*"}
                       </FormLabel>
                     </Grid>
                     <WOTCheckBox
@@ -880,7 +832,7 @@ class Form101 extends Component {
                     <Grid container alignItems="flex-start">
                       <WOTRadioGroup
                         labelStyle={{ paddingBottom: 20 }}
-                        label={texts.haveOtherIncomeQn}
+                        label={texts.haveOtherIncomeQn + "*"}
                       >
                         <WOTRadioButton
                           size="12"
@@ -901,10 +853,30 @@ class Form101 extends Component {
                       </WOTRadioGroup>
                     </Grid>
                     {values.is_additional_income === "true" ? (
-                      <Grid container>
+                      <Grid
+                        container
+                        style={{
+                          color:
+                            !(
+                              values.employee.additional_income
+                                .monthly_income ||
+                              values.employee.additional_income
+                                .additional_income ||
+                              values.employee.additional_income
+                                .partial_income ||
+                              values.employee.additional_income.daily_income ||
+                              values.employee.additional_income.allowance ||
+                              values.employee.additional_income.scholarship ||
+                              values.employee.additional_income
+                                .is_additional_income_source
+                            ) && this.state.errors.additional_income
+                              ? "red"
+                              : null
+                        }}
+                      >
                         <WOTGrid item size="12">
                           <FormLabel component="legend">
-                            {texts.additionalIncomeBreakDown}
+                            {texts.additionalIncomeBreakDown + "*"}
                           </FormLabel>
                         </WOTGrid>
                         <WOTCheckBox
@@ -949,16 +921,18 @@ class Form101 extends Component {
                             size="12"
                             name="employee.additional_income.additional_income_source"
                             label={texts.additionalIncomeFromOtherSourceDetails}
+                            required
                           />
                         ) : null}
-                        <WOTRadioGroup label={texts.credits}>
-                          validationMsg=
-                          {!values.employee.gender &&
-                          this.state.errors.employee &&
-                          this.state.errors.employee.additional_income
-                            ? this.state.errors.employee.additional_income
-                                .utilize_additional_credits
-                            : null}
+                        <WOTRadioGroup
+                          label={texts.credits + "*"}
+                          error={
+                            !values.employee.additional_income
+                              .utilize_additional_credits &&
+                            this.state.errors.employee
+                              .utilize_additional_credits
+                          }
+                        >
                           <WOTRadioButton
                             size="12"
                             label={texts.likeToRecieveCreditBasedOnSectionD}
@@ -972,23 +946,26 @@ class Form101 extends Component {
                             value="false"
                           />
                         </WOTRadioGroup>
-                        <Grid item size="12">
+                        <Grid item size="12" style={{ color: "black" }}>
                           <FormLabel component="legend">
                             {texts.provisions}
                           </FormLabel>
+
+                          <WOTCheckBox
+                            size="12"
+                            label={
+                              texts.provisionsNotRetiringForTrainingFundMsg
+                            }
+                            name="employee.additional_income.advanced_study_fund_allowance"
+                          />
+                          <WOTCheckBox
+                            size="12"
+                            label={
+                              texts.provisionsNotSettingAsideForCompensationMsg
+                            }
+                            name="employee.additional_income.insurances_allowance"
+                          />
                         </Grid>
-                        <WOTCheckBox
-                          size="12"
-                          label={texts.provisionsNotRetiringForTrainingFundMsg}
-                          name="employee.additional_income.advanced_study_fund_allowance"
-                        />
-                        <WOTCheckBox
-                          size="12"
-                          label={
-                            texts.provisionsNotSettingAsideForCompensationMsg
-                          }
-                          name="employee.additional_income.insurances_allowance"
-                        />
                       </Grid>
                     ) : null}
                   </WOTSection>
@@ -1028,43 +1005,52 @@ class Form101 extends Component {
                         name="employee.spouse.immigration_date"
                         label={texts.immigrationDate}
                       />
-                      <WOTRadioGroup size="4" label={texts.spouseIncome}>
+                      <WOTRadioGroup
+                        size="4"
+                        label={texts.spouseIncome}
+                        error={
+                          !values.employee.spouse.is_income_type &&
+                          this.state.errors.employee.spouse_is_income_type
+                        }
+                      >
                         <WOTRadioButton
                           size="12"
                           label={texts.spouseNoIncome}
-                          name="employee.spouse.is_salaried"
+                          name="employee.spouse.is_income_type"
                           value="false"
                         />
                         <WOTRadioButton
                           size="12"
                           label={texts.spouseHasIncome}
-                          name="employee.spouse.is_salaried"
+                          name="employee.spouse.is_income_type"
                           value="true"
                         />
-                        {values.employee.spouse.is_salaried === "true" ? (
-                          <div>
-                            {values.employee.spouse.is_salaried === "true" &&
-                            !values.employee.spouse.income_type ? (
-                              <Typography variant="body2" color="error">
-                                {texts.spouseSalariedValidation}
-                              </Typography>
-                            ) : null}
-                            <WOTCheckBoxGroup label={texts.spouseTypeOfIncome}>
-                              <WOTCheckBox
-                                size="12"
-                                label={texts.spouseWorkPensionBusinesIncome}
-                                name="employee.spouse.income_type.WORK_OR_ALLOWANCE"
-                                required
-                              />
-                              <WOTCheckBox
-                                size="12"
-                                label={texts.spouseOtherIncome}
-                                name="employee.spouse.income_type.DIFFERENT_INCOME"
-                                sectionChangesDuringYear
-                                required
-                              />
-                            </WOTCheckBoxGroup>
-                          </div>
+                        {values.employee.spouse.is_income_type === "true" ? (
+                          <WOTCheckBoxGroup
+                            label={texts.spouseTypeOfIncome}
+                            error={
+                              !values.employee.spouse.income_type ||
+                              (!values.employee.spouse.income_type
+                                .WORK_OR_ALLOWANCE &&
+                                !values.employee.spouse.income_type
+                                  .DIFFERENT_INCOME &&
+                                this.state.errors.employee.spouse_income_type)
+                            }
+                          >
+                            <WOTCheckBox
+                              size="12"
+                              label={texts.spouseWorkPensionBusinesIncome}
+                              name="employee.spouse.income_type.WORK_OR_ALLOWANCE"
+                              required
+                            />
+                            <WOTCheckBox
+                              size="12"
+                              label={texts.spouseOtherIncome}
+                              name="employee.spouse.income_type.DIFFERENT_INCOME"
+                              sectionChangesDuringYear
+                              required
+                            />
+                          </WOTCheckBoxGroup>
                         ) : (
                           (values.employee.spouse.income_type = null)
                         )}
@@ -1146,7 +1132,7 @@ class Form101 extends Component {
                             <WOTDate
                               size="4"
                               name="others.settlement_since"
-                              label="{texts.settlementsince}"
+                              label={texts.settlementsince}
                               required={true}
                             />
                             <WOTSearchSelect
@@ -1155,7 +1141,11 @@ class Form101 extends Component {
                               label={texts.settlement}
                               data={appData.credited_settlements}
                               required={true}
-                            />
+                            >
+                              <ValidationMsg
+                                msg={this.state.errors.settlementMsg}
+                              />
+                            </WOTSearchSelect>
                             <WOTGrid size="4">
                               <Typography
                                 style={{ paddingRight: 10 }}
@@ -1186,13 +1176,11 @@ class Form101 extends Component {
                             <WOTRadioGroup
                               size="4"
                               label={texts.immigrant_or_returning_resident}
-                              validationMsg={
+                              error={
                                 !values.others
                                   .immigrant_or_returning_resident &&
                                 this.state.errors.others
-                                  ? this.state.errors.others
-                                      .immigrant_or_returning_resident
-                                  : null
+                                  .immigrant_or_returning_resident
                               }
                             >
                               <WOTRadioButton
@@ -1301,7 +1289,12 @@ class Form101 extends Component {
                       </WOTBoxWrapper>
                       <WOTBoxWrapper>
                         <Fragment>
-                          {(this.isValidParent = validParent(values.children))}
+                          {
+                            (this.isValidParent = validParent(
+                              values.children,
+                              this.currentDate
+                            ))
+                          }
 
                           {
                             (values.exemptionreasons.CHILDREN_IN_MY_CUSTODY =
@@ -1517,7 +1510,8 @@ class Form101 extends Component {
                               values.employee.birth_date,
                               values.employee.spouse
                                 ? values.employee.spouse.birth_date
-                                : null
+                                : null,
+                              this.currentDate
                             ))
                           }
                         </Fragment>
@@ -1607,7 +1601,13 @@ class Form101 extends Component {
                     ></WOTCheckBox>
                     {values.others.is_tax_coordination ? (
                       <Fragment>
-                        <WOTRadioGroup>
+                        <WOTRadioGroup
+                          label={texts.reasonForRequest + "*"}
+                          error={
+                            !values.others.tax_coordination &&
+                            this.state.errors.others.tax_coordination
+                          }
+                        >
                           <WOTRadioButton
                             size="12"
                             label={
@@ -1716,7 +1716,13 @@ class Form101 extends Component {
                                       }
                                       required
                                     />
-                                    <WOTRadioGroup>
+                                    <WOTRadioGroup
+                                      error={
+                                        values.additional_employers[index] &&
+                                        !values.additional_employers[index]
+                                          .income_type
+                                      }
+                                    >
                                       <WOTRadioButton
                                         size="12"
                                         label={texts.working}
@@ -1747,12 +1753,22 @@ class Form101 extends Component {
                                       name={`${name}.total_monthly_salary`}
                                       label={texts.monthlyIncome}
                                       required
+                                      validator={value =>
+                                        !value || isNaN(value)
+                                          ? "Not a valid Number"
+                                          : null
+                                      }
                                     />
                                     <WOTTextFeild
                                       size="4"
                                       name={`${name}.deducted_tax`}
                                       label={texts.taxDeducted}
                                       required
+                                      validator={value =>
+                                        !value || isNaN(value)
+                                          ? "Not a valid Number"
+                                          : null
+                                      }
                                     />
                                     <WOTGrid>
                                       <Typography
@@ -1799,7 +1815,12 @@ class Form101 extends Component {
                     ) : null}
                   </WOTSection>
                   <WOTSection title={texts.sectionDisclaimer}>
-                    <WOTBoxWrapper>
+                    <WOTBoxWrapper
+                      style={{
+                        width: "100%",
+                        padding: 10
+                      }}
+                    >
                       <Typography variant="subtitle2" paragraph gutterBottom>
                         <b>
                           אני מצהיר/ה כי הפרטים שמסרתי בטופס זה הינם מלאים
@@ -1813,6 +1834,8 @@ class Form101 extends Component {
                         חתימת המבקש/ת
                       </Typography>
                       <WOTSignature onDraw={this.handleSignature} />
+
+                      <ValidationMsg msg={this.state.signatureValidationMsg} />
                     </WOTBoxWrapper>
                   </WOTSection>
 
@@ -1838,16 +1861,6 @@ class Form101 extends Component {
                       </Button>
                     </Grid>
                   </Grid>
-                  <span
-                    style={{
-                      display: "block",
-                      wordWrap: "break-word"
-                    }}
-                  >
-                    "others :"{JSON.stringify(values.others)}
-                    "additional_employers :"
-                    {JSON.stringify(values.additional_employers)}
-                  </span>
                 </form>
               )}
             />

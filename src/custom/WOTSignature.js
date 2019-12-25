@@ -3,33 +3,27 @@ import SignaturePad from "react-signature-canvas";
 import { Grid, Button } from "@material-ui/core";
 import sizes from "./../utils/sizes.json";
 import { texts } from "../data/WOTApplicationTexts.js";
-import { ValidationMsg } from "../utils/ComponentUtils.js";
 
 class WOTSignature extends Component {
   constructor(props) {
     super(props);
     this.size = props.size == null ? "12" : props.size;
-    this.state = {
-      validationMsg: null
-    };
   }
 
   style = {
     width: "480px",
     height: "96px",
-    backgroundColor: "#e0e0e0",
-    marginRight: "-8px"
+    backgroundColor: "#e0e0e0"
   };
 
   componentDidMount() {
-    if (this.parent.offsetWidth < 450) {
+    if (this.parent.offsetWidth < 470) {
       this.style.width = "240px";
       this.style.height = "48px";
     }
   }
 
   signature = {};
-  image = {};
 
   clear = () => {
     this.setState({ validationMsg: "Signature is required" });
@@ -46,14 +40,7 @@ class WOTSignature extends Component {
     image.style.width = "240px";
 
     var newDataURI = await this.resizedataURL(data, "120", "24");
-
-    if (newDataURI.length > 100000) {
-      console.log("the signature is too big");
-      this.setState({ validationMsg: "the signature is too big" });
-    } else {
-      this.setState({ validationMsg: null });
-      this.props.onDraw(newDataURI);
-    }
+    this.props.onDraw(newDataURI);
   };
 
   resizedataURL = (datas, newWidth, newHeight) => {
@@ -96,8 +83,7 @@ class WOTSignature extends Component {
               width: this.style.width,
               height: this.style.height,
               style: {
-                backgroundColor: this.style.backgroundColor,
-                marginRight: this.style.marginRight
+                backgroundColor: this.style.backgroundColor
               }
             }}
             ref={ref => {
@@ -105,7 +91,6 @@ class WOTSignature extends Component {
             }}
             onEnd={this.handleEnd}
           />
-          <ValidationMsg msg={this.state.validationMsg} />
         </Grid>
         <Grid item size="6" style={{ marginTop: 16 }}>
           <Button type="button" variant="contained" onClick={this.clear}>
