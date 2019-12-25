@@ -38,7 +38,7 @@ export const classes = makeStyles(theme => ({
   }
 }));
 
-export const baseUrl = "https://forms.workonit.app";
+export const  baseUrl = "https://api.workonit.app";
 
 export const contentTypes = {
   json: "application/json",

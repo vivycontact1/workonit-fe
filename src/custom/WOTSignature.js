@@ -13,12 +13,11 @@ class WOTSignature extends Component {
   style = {
     width: "480px",
     height: "96px",
-    backgroundColor: "#e0e0e0",
-    marginRight: "-8px"
+    backgroundColor: "#e0e0e0"
   };
 
   componentDidMount() {
-    if (this.parent.offsetWidth < 450) {
+    if (this.parent.offsetWidth < 470) {
       this.style.width = "240px";
       this.style.height = "48px";
     }
@@ -84,8 +83,7 @@ class WOTSignature extends Component {
               width: this.style.width,
               height: this.style.height,
               style: {
-                backgroundColor: this.style.backgroundColor,
-                marginRight: this.style.marginRight
+                backgroundColor: this.style.backgroundColor
               }
             }}
             ref={ref => {

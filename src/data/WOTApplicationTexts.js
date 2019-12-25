@@ -161,7 +161,7 @@ export const texts = {
   residentOfEzraExemption:
     '3. אני תושב/ת קבוע/ה בישוב מזכה. אני ובני משפחתי מדרגה ראשונה, מתגוררים ביישוב ואין לי "מרכז חיים" נוסף.',
   /*If residentOfEzra is selected below are shown */
-  dated: "מתאריך",
+  settlementsince: "מתאריך",
   settlement: "הישוב",
   approvalOfAuthority: 'אישור של הרשות ע"ג טופס 1312א',
   //attachFiles and msg goes here in the button
@@ -285,7 +285,6 @@ export const texts = {
   clearSignature: "נקה",
   onlyMarriedMsg: "חלק זה רלוונטי רק אם הינך נשוי/אה",
   //validation messages
-  spouseSalariedValidation: "please check atleast one option below",
   //exemption extra
   immigrant_or_returning_resident_since: "מתאריך",
   immigrant_or_returning_resident_no_income_until_title:

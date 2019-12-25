@@ -12,7 +12,7 @@ export default function WOTCheckBoxGroup(props) {
       md={sizes[size].md}
       lg={sizes[size].lg}
       xl={sizes[size].xl}
-      style={{ padding: 5 }}
+      style={{ padding: 5, color: props.error ? "red" : null }}
     >
       <FormControl component="fieldset">
         <FormLabel component="legend">{props.label}</FormLabel>

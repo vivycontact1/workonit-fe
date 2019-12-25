@@ -58,20 +58,6 @@ export const youngAge = (maleBirthDate, femaleBirthDate, currentDate) => {
   );
 };
 
-/*const validChildren = children => {
-  let valid = false;
-  if (children) {
-    for (var key in children) {
-      if (children[key] && !valid) {
-        var date = new Date(children[key].birth_date);
-        console.log(new Date().getFullYear() - date.getFullYear() >= 19);
-        valid = new Date().getFullYear() - date.getFullYear() >= 19;
-      }
-    }
-  }
-  return valid;
-};*/
-
 export const childNotInCustody = children => {
   //child not in custody
   if (children) {
@@ -255,9 +241,7 @@ export const transformData = (
   }
 
   //exemption - (attachments are added later)
-  if (!values.exemptionreasons) {
-    employee.exemption = null;
-  } else {
+  if (values.exemptionreasons && employee.additional_income) {
     employee.exemption = {};
     let reasons = values.exemptionreasons;
     if (reasons) {
@@ -329,8 +313,20 @@ export const transformData = (
       );
       employee.exemption.end_service = transformDate(values.others.end_service);
     }
+  } else {
+    employee.exemption = null;
   }
 
+  //this will be removed
+  if (
+    employee.israeli_resident === "true" &&
+    employee.exemption &&
+    employee.exemption.reasons
+  ) {
+    employee.exemption.reasons.push("ISRAELI_RESIDENCE");
+  } else {
+    employee.exemption = { reasons: ["ISRAELI_RESIDENCE"], attachments: null };
+  }
   //attachments
   if (attachments) {
     if (attachments["id"]) {
@@ -353,12 +349,14 @@ export const transformData = (
         values.others.tax_coordination &&
         values.others.tax_coordination !== "ADDITIONAL_JOBS_SALARY_INCOME"
       ) {
-        employee.tax_coordination["attachment"] = {};
-        employee.tax_coordination.attachment.file_name =
-          attachments["tax_coordination"].file_name;
-        employee.tax_coordination.attachment.signed_object =
-          attachments["tax_coordination"].signed_object;
-        delete attachments["tax_coordination"];
+        if (attachments["tax_coordination"]) {
+          employee.tax_coordination["attachment"] = {};
+          employee.tax_coordination.attachment.file_name =
+            attachments["tax_coordination"].file_name;
+          employee.tax_coordination.attachment.signed_object =
+            attachments["tax_coordination"].signed_object;
+          delete attachments["tax_coordination"];
+        }
         employee.tax_coordination.additional_employers = [];
       } else if (
         values.others.tax_coordination === "ADDITIONAL_JOBS_SALARY_INCOME"
@@ -366,10 +364,12 @@ export const transformData = (
         employee.tax_coordination.additional_employers =
           values.additional_employers;
         for (var e in employee.tax_coordination.additional_employers) {
-          delete attachments[e].type;
-          employee.tax_coordination.additional_employers[e].attachment =
-            attachments[e];
-          delete attachments[e];
+          if (attachments[e]) {
+            delete attachments[e].type;
+            employee.tax_coordination.additional_employers[e].attachment =
+              attachments[e];
+            delete attachments[e];
+          }
           employee.tax_coordination["attachment"] = null;
         }
       }
