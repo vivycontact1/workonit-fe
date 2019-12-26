@@ -8,38 +8,54 @@ class WOTSignature extends Component {
   constructor(props) {
     super(props);
     this.size = props.size == null ? "12" : props.size;
+    this.state = { width: 480 };
+    this.data = null;
   }
 
   style = {
-    width: "480px",
-    height: "96px",
     backgroundColor: "#e0e0e0"
   };
 
   componentDidMount() {
-    let parentWidth = this.parent.offsetWidth;
-    this.style.width = parentWidth;
-    this.style.height = parentWidth / 5;
+    this.setState({ width: this.parent.offsetWidth });
+    window.addEventListener("resize", this.setWidth.bind(this));
+  }
+
+  setWidth() {
+    this.setState({ width: this.parent.offsetWidth });
+  }
+
+  componentDidUpdate(prevProps, prevState, snapshot) {
+    if (this.data) {
+      let w = this.state.width;
+      let h = Math.round(this.state.width * 0.2);
+      var image = new Image();
+      image.src = this.data;
+      this.signature
+        .getCanvas()
+        .getContext("2d")
+        .drawImage(image, 0, 0, w, h);
+    }
+  }
+
+  componentWillUnmount() {
+    window.removeEventListener("resize", this.setWidth.bind(this));
   }
 
   signature = {};
 
   clear = () => {
-    this.setState({ validationMsg: "Signature is required" });
     this.signature.clear();
+    this.data = null;
     this.props.onDraw(null);
   };
 
   handleEnd = async () => {
-    let data = this.signature.toDataURL();
-
-    var image = new Image();
-    image.src = data;
-    image.style.height = "48px";
-    image.style.width = "240px";
-
-    var newDataURI = await this.resizedataURL(data, "120", "24");
-    this.props.onDraw(newDataURI);
+    if (!this.signature.isEmpty()) {
+      this.data = this.signature.toDataURL();
+      var newDataURI = await this.resizedataURL(this.data, "120", "24");
+      this.props.onDraw(newDataURI);
+    }
   };
 
   resizedataURL = (datas, newWidth, newHeight) => {
@@ -79,8 +95,8 @@ class WOTSignature extends Component {
         >
           <SignaturePad
             canvasProps={{
-              width: this.style.width,
-              height: this.style.height,
+              width: this.state.width,
+              height: Math.round(this.state.width * 0.2),
               style: {
                 backgroundColor: this.style.backgroundColor
               }
