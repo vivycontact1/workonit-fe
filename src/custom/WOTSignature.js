@@ -50,33 +50,11 @@ class WOTSignature extends Component {
     this.props.onDraw(null);
   };
 
-  handleEnd = async () => {
+  handleEnd = () => {
     if (!this.signature.isEmpty()) {
       this.data = this.signature.toDataURL();
-      var newDataURI = await this.resizedataURL(this.data, "120", "24");
-      this.props.onDraw(newDataURI);
+      this.props.onDraw(this.data);
     }
-  };
-
-  resizedataURL = (datas, newWidth, newHeight) => {
-    return new Promise(async function(resolve, reject) {
-      var img = document.createElement("img");
-
-      img.onload = function() {
-        var canvas = document.createElement("canvas");
-        var ctx = canvas.getContext("2d");
-
-        canvas.width = newWidth;
-        canvas.height = newHeight;
-
-        ctx.drawImage(this, 0, 0, newWidth, newHeight);
-
-        var dataURI = canvas.toDataURL();
-
-        resolve(dataURI);
-      };
-      img.src = datas;
-    });
   };
 
   render() {
