@@ -5,7 +5,7 @@ import { Grid } from "@material-ui/core";
 import sizes from "./../utils/sizes.json";
 import { Field } from "react-final-form";
 
-const required = value => (value ? undefined : "Required");
+const required = value => (value ? undefined : "שדה חובה");
 
 export default function WOTSearch(props) {
   let data = props.data == null || props.data === undefined ? [] : props.data;

@@ -6,7 +6,7 @@ import { MenuItem, Grid } from "@material-ui/core";
 import sizes from "./../utils/sizes.json";
 import { Select } from "final-form-material-ui";
 
-const required = value => (value ? undefined : "Required");
+const required = value => (value ? undefined : "שדה חובה");
 
 class WOTSelect extends Component {
   constructor(props) {

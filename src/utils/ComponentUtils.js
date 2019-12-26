@@ -72,20 +72,20 @@ export const childNotInCustody = children => {
 
 const mailformat = `[a-z0-9._%+-]+@[a-z0-9.-]+.[a-z]{2,3}$`;
 
-export const required = value => (value ? undefined : "Required");
+export const required = value => (value ? undefined : "שדה חובה");
 
 export const validateEmail = value =>
   value
     ? value.match(mailformat)
       ? undefined
-      : "You have entered an invalid email address"
-    : "Required";
+      : "שדה אימייל לא חוקי"
+    : "שדה חובה";
 
 export const validateId = str => {
   if (!str) {
-    return "Required";
+    return "שדה חובה";
   }
-  let result = "This is not a valid ID";
+  let result = "מספר הזהות אינו תקין";
   //INPUT VALIDATION
 
   // Just in case -> convert to string

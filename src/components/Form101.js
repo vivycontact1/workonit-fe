@@ -97,14 +97,14 @@ class Form101 extends Component {
     if (!this.signature) {
       isError = true;
       if (!this.state.signatureValidationMsg) {
-        this.setState({ signatureValidationMsg: "Signature is Required" });
+        this.setState({ signatureValidationMsg: "חובה לחתום על הטופס" });
       }
     }
 
     //city
     if (!this.state.city) {
       isError = true;
-      errors.cityMsg = "Required";
+      errors.cityMsg = "שדה חובה";
     }
     if (!values.employee.gender) {
       errors.employee["gender"] = true;
@@ -203,7 +203,7 @@ class Form101 extends Component {
     if (values.exemptionreasons.CREDITED_SETTLEMENT) {
       if (!this.state.settlement) {
         isError = true;
-        errors.settlementMsg = "Required";
+        errors.settlementMsg = "שדה חובה";
       }
     }
 
@@ -312,9 +312,9 @@ class Form101 extends Component {
     let msg = null;
     this.signature = null;
     if (!data) {
-      msg = "Signature is Required";
-    } else if (data.length > 5000) {
-      msg = "the signature is too big";
+      msg = "חובה לחתום על הטופס";
+    } else if (data.length > 120000) {
+      msg = "חתימה אינה תקינה";
     } else {
       this.signature = data;
     }
@@ -1001,7 +1001,7 @@ class Form101 extends Component {
                           >
                             <WOTCheckBox
                               size="12"
-                              label={texts.spouseWorkPensionBusinesIncome}
+                              label={texts.spouseWorkPensionBusinessIncome}
                               name="employee.spouse.income_type.WORK_OR_ALLOWANCE"
                               required
                             />

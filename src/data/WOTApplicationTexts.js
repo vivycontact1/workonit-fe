@@ -139,7 +139,7 @@ export const texts = {
   /* If spouseHasIncome is selected, below are enabled */
   //If none is selected, fieldMandatoryMsg is shown
   spouseTypeOfIncome: "סוג הכנסה",
-  spouseWorkPensionBusinesIncome: "עבודה/קיצבה/עסק",
+  spouseWorkPensionBusinessIncome: "עבודה/קיצבה/עסק",
   spouseOtherIncome: "הכנסה אחרת",
   //end
   sectionChangesDuringYear: "ז. שינויים במהלך השנה",

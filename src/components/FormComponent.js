@@ -15,7 +15,7 @@ class FormComponent extends Component {
     super(props);
     this.state = {
       employer: null,
-      msg: "Loading the data"
+      msg: "טוען נתוני מעביד..."
     };
     this.currentDate = new Date();
     this.currentYear = this.currentDate.getFullYear();
@@ -31,7 +31,7 @@ class FormComponent extends Component {
     let msg = "";
     if (!uuid || uuid.includes("form101")) {
       console.log("Not a valid Employer Link");
-      msg = "Not a Valid URL!";
+      msg = "הדף שביקשת אינו נמצא";
       this.setState({ msg: msg });
       return;
     }
@@ -44,7 +44,7 @@ class FormComponent extends Component {
       })
       .catch(function(error) {
         console.log(JSON.stringify(error));
-        msg = "The URL seems to be invalid. Please contact Support!";
+        msg = "הדף שביקשת אינו נמצא";
         if (error.response) {
           //HTTP error happened
 
@@ -70,7 +70,7 @@ class FormComponent extends Component {
             >
               <CssBaseline />
               {!this.state.employer ? (
-                <WOTSection title="Form 101">
+                <WOTSection title="כרטיס עובד - טופס 101">
                   <WOTTitle backgroundColor="orange" title={this.state.msg} />
                 </WOTSection>
               ) : (

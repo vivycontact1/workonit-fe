@@ -9,7 +9,7 @@ import { Grid, Typography } from "@material-ui/core";
 import sizes from "./../utils/sizes.json";
 
 export default function WOTDate(props) {
-  const requiredStr = value => (value ? undefined : "Required");
+  const requiredStr = value => (value ? undefined : "שדה חובה");
   var variant = props.variant == null ? "outlined" : props.variant;
   var size = props.size == null ? "12" : props.size;
   var required = props.required ? true : false;
