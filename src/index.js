@@ -10,7 +10,7 @@ const routing = (
   <Router>
     <div>
       <Route exact path="/" component={App} />
-      <Route path="/form" component={FormComponent} />
+      <Route path="/101" component={FormComponent} />
     </div>
   </Router>
 );

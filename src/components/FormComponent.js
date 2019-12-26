@@ -8,7 +8,7 @@ import RestService from "../services/RestService.js";
 import { getAdditionalYear } from "../utils/ComponentUtils.js";
 import Form101 from "./Form101.js";
 
-const uuid = window.location.pathname.split("form/").pop();
+const uuid = window.location.pathname.split("101/").pop();
 
 class FormComponent extends Component {
   constructor(props) {
@@ -29,7 +29,7 @@ class FormComponent extends Component {
 
   loadEmployerData = async () => {
     let msg = "";
-    if (!uuid || uuid.includes("form101")) {
+    if (!uuid) {
       console.log("Not a valid Employer Link");
       msg = "הדף שביקשת אינו נמצא";
       this.setState({ msg: msg });
