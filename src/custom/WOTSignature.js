@@ -17,10 +17,9 @@ class WOTSignature extends Component {
   };
 
   componentDidMount() {
-    if (this.parent.offsetWidth < 470) {
-      this.style.width = "240px";
-      this.style.height = "48px";
-    }
+    let parentWidth = this.parent.offsetWidth;
+    this.style.width = parentWidth;
+    this.style.height = parentWidth / 5;
   }
 
   signature = {};

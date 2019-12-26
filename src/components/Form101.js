@@ -1,6 +1,5 @@
 import React, { Component, Fragment } from "react";
 import { Form } from "react-final-form";
-import RTL from "../utils/RTL.js";
 import appData from "./../data/ApplicationData.json";
 import arrayMutators from "final-form-arrays";
 import { FieldArray } from "react-final-form-arrays";
@@ -11,13 +10,12 @@ import {
   Typography,
   Grid,
   Button,
-  CssBaseline,
-  MuiThemeProvider,
   Tooltip,
   FormLabel,
-  Paper
+  Paper,
+  MuiThemeProvider,
+  CssBaseline
 } from "@material-ui/core";
-import { theme, classes } from "../utils/Constants.js";
 import { texts } from "../data/WOTApplicationTexts.js";
 
 import WOTTextFeild from "../custom/WOTTextField.js";
@@ -35,26 +33,23 @@ import WOTGrid from "../custom/WOTGrid.js";
 import WOTFileUpload from "../custom/WOTFileUpload.js";
 import RestService from "../services/RestService.js";
 import WOTSignature from "../custom/WOTSignature.js";
-import { contentTypes, baseUrl } from "./../utils/Constants.js";
+import { theme, classes, contentTypes, baseUrl } from "../utils/Constants.js";
 import {
   ValidationMsg,
   transformData,
   validateEmail,
   validateId,
-  getAdditionalYear,
   validParent,
   youngAge,
   childNotInCustody
 } from "../utils/ComponentUtils.js";
-
-const uuid = window.location.pathname.split("form101/").pop();
+import RTL from "../utils/RTL.js";
 
 class Form101 extends Component {
   constructor(props) {
     super(props);
     this.state = {
       attachments: null,
-      employer: null,
       errors: { employee: {}, others: {} },
       city: null,
       settlement: null
@@ -72,43 +67,11 @@ class Form101 extends Component {
     this.uploadHandler = this.uploadHandler.bind(this);
     this.handleSignature = this.handleSignature.bind(this);
     this.signatureValidationMsg = null;
-    this.currentDate = new Date();
-    this.currentYear = this.currentDate.getFullYear();
-    this.additionalYear = getAdditionalYear(this.currentDate);
     this.attachments = {};
 
     /*services */
     this.restService = new RestService();
   }
-
-  componentDidMount() {
-    this.loadEmployerData();
-  }
-
-  loadEmployerData = async () => {
-    if (!uuid || uuid.includes("form101")) {
-      console.log("Not a valid Employer Link");
-      return;
-    }
-
-    await this.restService
-      .get(baseUrl + "/employer/" + uuid)
-      .then(response => {
-        this.setState({ employer: response.data });
-        return response.data;
-      })
-      .catch(function(error) {
-        console.log(error);
-        if (error.response) {
-          //HTTP error happened
-          console.log("Error Calling backend: ", error.response.status);
-        } else {
-          //some other error happened
-          console.log("Upload error. HTTP error/status code=", error.message);
-        }
-      });
-    return;
-  };
 
   incrementIncomeCounter = event => {
     event.target.checked
@@ -310,7 +273,7 @@ class Form101 extends Component {
 
     /*post form data to backend*/
     await this.restService
-      .post(baseUrl + "/employer/" + uuid + "/form101", data, {
+      .post(baseUrl + "/employer/" + this.props.uuid + "/form101", data, {
         headers: { "Content-Type": contentTypes.json }
       })
       .then(response => {
@@ -368,15 +331,14 @@ class Form101 extends Component {
             style={{ padding: 16, margin: "auto", maxWidth: 1108 }}
           >
             <CssBaseline />
-
             <Form
               onSubmit={this.onSubmit}
               mutators={{
                 ...arrayMutators
               }}
               initialValues={{
-                year: this.currentYear.toString(),
-                employer: this.state.employer,
+                year: this.props.currentYear,
+                employer: this.props.employer,
                 employee: initialValues.employee,
                 exemptionreasons: initialValues.exemptionreasons,
                 is_additional_income: initialValues.is_additional_income,
@@ -401,16 +363,16 @@ class Form101 extends Component {
                       <WOTRadioGroup>
                         <WOTRadioButton
                           size="6"
-                          label={this.currentYear}
+                          label={this.props.currentYear}
                           name="year"
-                          value={this.currentYear.toString()}
+                          value={this.props.currentYear}
                         />
-                        {this.additionalYear ? (
+                        {this.props.additionalYear ? (
                           <WOTRadioButton
                             size="6"
-                            label={this.additionalYear}
+                            label={this.props.additionalYear}
                             name="year"
-                            value={this.additionalYear.toString()}
+                            value={this.props.additionalYear}
                           />
                         ) : null}
                       </WOTRadioGroup>
@@ -468,7 +430,7 @@ class Form101 extends Component {
                     />
                     <WOTGrid size="6">
                       <WOTFileUpload
-                        uuid={uuid}
+                        uuid={this.props.uuid}
                         type="id"
                         action={this.uploadHandler}
                       />
@@ -583,7 +545,7 @@ class Form101 extends Component {
                       {values.employee &&
                       values.employee.marital_status === "SEPARATED" ? (
                         <WOTFileUpload
-                          uuid={uuid}
+                          uuid={this.props.uuid}
                           type="seperate"
                           action={this.uploadHandler}
                         />
@@ -1106,7 +1068,7 @@ class Form101 extends Component {
                               {texts.blindCertificateIssuedAfter}
                             </Typography>
                             <WOTFileUpload
-                              uuid={uuid}
+                              uuid={this.props.uuid}
                               type="DISABILITY_CONFIRMATION"
                               action={this.uploadHandler}
                             />
@@ -1155,7 +1117,7 @@ class Form101 extends Component {
                                 {texts.approvalOfAuthority}
                               </Typography>
                               <WOTFileUpload
-                                uuid={uuid}
+                                uuid={this.props.uuid}
                                 type="CREDITED_SETTLEMENT_AUTHORITY_CONFIRMATION"
                                 action={this.uploadHandler}
                               />
@@ -1207,7 +1169,7 @@ class Form101 extends Component {
                                 .immigrant_or_returning_resident === "false" ? (
                                 <WOTFileUpload
                                   style={{ paddingTop: 20 }}
-                                  uuid={uuid}
+                                  uuid={this.props.uuid}
                                   type="IMMIGRANT_OR_RETURNING_RESIDENT_CONFIRMATION"
                                   action={this.uploadHandler}
                                 />
@@ -1252,7 +1214,7 @@ class Form101 extends Component {
                                 {texts.spouseWithoutIncomeMsg}
                               </Typography>
                               <WOTFileUpload
-                                uuid={uuid}
+                                uuid={this.props.uuid}
                                 type="EMPLOYEE_OR_SPOUSE_DISABILITY_CONFIRMATION"
                                 action={this.uploadHandler}
                               />
@@ -1292,7 +1254,7 @@ class Form101 extends Component {
                           {
                             (this.isValidParent = validParent(
                               values.children,
-                              this.currentDate
+                              this.props.currentDate
                             ))
                           }
 
@@ -1427,7 +1389,7 @@ class Form101 extends Component {
                                 {texts.childrenNotInPossessionProofMsg}
                               </Typography>
                               <WOTFileUpload
-                                uuid={uuid}
+                                uuid={this.props.uuid}
                                 type="CHILD_SUPPORT_VERDICT"
                                 action={this.uploadHandler}
                               />
@@ -1460,7 +1422,7 @@ class Form101 extends Component {
                                 {texts.disabledChildProofMsg}
                               </Typography>
                               <WOTFileUpload
-                                uuid={uuid}
+                                uuid={this.props.uuid}
                                 type="DISABLED_CHILDREN_NATIONAL_INSURANCE_CONFIRM"
                                 action={this.uploadHandler}
                               />
@@ -1494,7 +1456,7 @@ class Form101 extends Component {
                                 {texts.formerSpousePaymentProofMsg}
                               </Typography>
                               <WOTFileUpload
-                                uuid={uuid}
+                                uuid={this.props.uuid}
                                 type="ALIMONY_VERDICT"
                                 action={this.uploadHandler}
                               />
@@ -1511,7 +1473,7 @@ class Form101 extends Component {
                               values.employee.spouse
                                 ? values.employee.spouse.birth_date
                                 : null,
-                              this.currentDate
+                              this.props.currentDate
                             ))
                           }
                         </Fragment>
@@ -1549,7 +1511,7 @@ class Form101 extends Component {
                                   {texts.certificationOfRelease}
                                 </Typography>
                                 <WOTFileUpload
-                                  uuid={uuid}
+                                  uuid={this.props.uuid}
                                   type="DISCHARGED_SERVICE_CONFIRMATION"
                                   action={this.uploadHandler}
                                 />
@@ -1572,7 +1534,7 @@ class Form101 extends Component {
                                 {texts.statementOnForm119}
                               </Typography>
                               <WOTFileUpload
-                                uuid={uuid}
+                                uuid={this.props.uuid}
                                 type="GRADUATED_STUDIES_FORM119_AFFIDAVIT"
                                 action={this.uploadHandler}
                               />
@@ -1645,7 +1607,7 @@ class Form101 extends Component {
                             </Typography>
 
                             <WOTFileUpload
-                              uuid={uuid}
+                              uuid={this.props.uuid}
                               type="tax_coordination"
                               action={this.uploadHandler}
                             />
@@ -1663,7 +1625,7 @@ class Form101 extends Component {
                             </Typography>
 
                             <WOTFileUpload
-                              uuid={uuid}
+                              uuid={this.props.uuid}
                               type="tax_coordination"
                               action={this.uploadHandler}
                             />
@@ -1778,7 +1740,7 @@ class Form101 extends Component {
                                         {texts.salaryProofMsg}
                                       </Typography>
                                       <WOTFileUpload
-                                        uuid={uuid}
+                                        uuid={this.props.uuid}
                                         type={index}
                                         action={this.uploadHandler}
                                       />

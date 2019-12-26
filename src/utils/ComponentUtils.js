@@ -11,9 +11,9 @@ export const ValidationMsg = props => {
 
 export const getAdditionalYear = currentDate => {
   if (currentDate.getMonth() === 11) {
-    return currentDate.getFullYear() + 1;
+    return (currentDate.getFullYear() + 1).toString();
   } else if (currentDate.getMonth() === 0) {
-    return currentDate.getFullYear() - 1;
+    return (currentDate.getFullYear() - 1).toString();
   }
   return null;
 };

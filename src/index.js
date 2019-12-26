@@ -4,13 +4,13 @@ import { Route, BrowserRouter as Router } from "react-router-dom";
 import "./index.css";
 import App from "./App";
 import * as serviceWorker from "./serviceWorker";
-import Form101 from "./components/Form101";
+import FormComponent from "./components/FormComponent";
 
 const routing = (
   <Router>
     <div>
       <Route exact path="/" component={App} />
-      <Route path="/form101" component={Form101} />
+      <Route path="/form" component={FormComponent} />
     </div>
   </Router>
 );
