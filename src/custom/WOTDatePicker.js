@@ -18,7 +18,7 @@ export default function WOTDatePicker(props) {
       {...rest}
       name={props.name}
       error={showError}
-      format="yyyy/MM/dd"
+      format="dd/MM/yyyy"
       inputProps={restInput}
       variant="outlined"
       onChange={onChange}
