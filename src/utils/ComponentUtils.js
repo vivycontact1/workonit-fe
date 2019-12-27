@@ -35,7 +35,7 @@ export const validParent = (children, currentDate) => {
 };
 
 export const validChild = (child, currentDate) => {
-  if (child.name && child.idNumber && child.birth_date) {
+  if (child.name && child.id_number && child.birth_date) {
     var date = new Date(child.birth_date);
     return currentDate.getFullYear() - date.getFullYear() < 19;
   }
@@ -98,6 +98,7 @@ export const validateId = str => {
   // Validate correct input
   if (IDnum.length > 9 || IDnum.length < 5) return result;
 
+  IDnum = IDnum.padStart(9, "0");
   // CHECK THE ID NUMBER
   var mone = 0,
     incNum;
@@ -143,6 +144,7 @@ export const transformData = (
         if (employee.children[c]) {
           let child = employee.children[c];
           child.birth_date = transformDate(child.birth_date);
+          child.custody = child.custody || false;
         }
       }
     }
@@ -241,7 +243,7 @@ export const transformData = (
   }
 
   //exemption - (attachments are added later)
-  if (values.exemptionreasons && employee.additional_income) {
+  if (values.exemptionreasons) {
     employee.exemption = {};
     let reasons = values.exemptionreasons;
     if (reasons) {

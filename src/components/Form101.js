@@ -681,11 +681,6 @@ class Form101 extends Component {
                               label={texts.custodyCheckBox}
                               name={`${name}.custody`}
                             />
-                            <Fragment>
-                              {values.children[index]
-                                ? (values.children[index].custody = false)
-                                : null}
-                            </Fragment>
 
                             {values.children && values.children[index] ? (
                               values.children[index].custody ? (
