@@ -28,7 +28,7 @@ class WOTSignature extends Component {
   componentDidUpdate(prevProps, prevState, snapshot) {
     if (this.data) {
       let w = this.state.width;
-      let h = Math.round(this.state.width * 0.2);
+      let h = Math.round(this.state.width * 0.3);
       var image = new Image();
       image.src = this.data;
       this.signature
@@ -74,7 +74,7 @@ class WOTSignature extends Component {
           <SignaturePad
             canvasProps={{
               width: this.state.width,
-              height: Math.round(this.state.width * 0.2),
+              height: Math.round(this.state.width * 0.3),
               style: {
                 backgroundColor: this.style.backgroundColor
               }

@@ -1804,7 +1804,7 @@ class Form101 extends Component {
                         onClick={reset}
                         disabled={submitting || pristine}
                       >
-                        Reset
+                        אפס טופס
                       </Button>
                     </Grid>
                     <Grid item size="3" style={{ marginTop: 16 }}>
@@ -1814,7 +1814,7 @@ class Form101 extends Component {
                         type="submit"
                         disabled={submitting}
                       >
-                        Submit
+                        שלח טופס
                       </Button>
                     </Grid>
                   </Grid>
