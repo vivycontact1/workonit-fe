@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Fragment } from "react";
 import PropTypes from "prop-types";
 import clsx from "clsx";
 import CheckCircleIcon from "@material-ui/icons/CheckCircle";
@@ -46,18 +46,41 @@ const useStyles1 = makeStyles(theme => ({
 
 export default function WOTSnackBar(props) {
   const classes = useStyles1();
-  const { className, message, onClose, variant, close, ...other } = props;
+  const {
+    className,
+    message,
+    onClose,
+    variant,
+    close,
+    extraLines,
+    ...other
+  } = props;
   const Icon = variantIcon[variant];
+
+  const items = [];
+
+  if (props.extraLines) {
+    for (const key in props.extraLines) {
+      items.push(
+        <span key={key} className={classes.message}>
+          {props.extraLines[key]}
+        </span>
+      );
+    }
+  }
 
   return (
     <SnackbarContent
       className={clsx(classes[variant], className)}
       aria-describedby="client-snackbar"
       message={
-        <span id="client-snackbar" className={classes.message}>
-          <Icon className={clsx(classes.icon, classes.iconVariant)} />
-          {message}
-        </span>
+        <Fragment>
+          <span className={classes.message}>
+            <Icon className={clsx(classes.icon, classes.iconVariant)} />
+            {message}
+          </span>
+          {items}
+        </Fragment>
       }
       action={[
         close ? (

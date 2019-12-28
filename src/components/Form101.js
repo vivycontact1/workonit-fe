@@ -974,7 +974,11 @@ class Form101 extends Component {
                   </WOTRadioGroup>
                 </Fragment>
               ) : (
-                <WOTSnackBar variant="warning" message={texts.onlyMarriedMsg} />
+                <WOTSnackBar
+                  variant="warning"
+                  message={texts.onlyMarriedMsg}
+                  extraLines={["slfjglfgk", "sdljgaslfkg", "ljdflaksdgl"]}
+                />
               )}
             </WOTSection>
             <WOTSection title={texts.sectionChangesDuringYear}>
