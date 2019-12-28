@@ -286,6 +286,8 @@ export const texts = {
   onlyMarriedMsg: "חלק זה רלוונטי רק אם הינך נשוי/אה",
   //validation messages
   //exemption extra
+  immigrant_certificate: "תעודת עולה",
+  resident_attachment_text: `אישור משרד הקליטה (תעודת "תושב חוזר" מעל 6 שנים)`,
   immigrant_or_returning_resident_since: "מתאריך",
   immigrant_or_returning_resident_no_income_until_title:
     "לא הייתה לי הכנסה בישראל מתחילת שנת המס הנוכחית עד תאריך",

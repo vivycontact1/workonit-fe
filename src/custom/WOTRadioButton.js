@@ -1,20 +1,12 @@
 import React from "react";
 import { Field } from "react-final-form";
-import { FormControlLabel, Grid, Typography } from "@material-ui/core";
+import { FormControlLabel, Typography } from "@material-ui/core";
 import { Radio } from "final-form-material-ui";
-import sizes from "./../utils/sizes.json";
+import WOTGrid from "./WOTGrid.js";
 
 export default function WOTRadioButton(props) {
-  var size = props.size == null ? "12" : props.size;
   return (
-    <Grid
-      item
-      xs={sizes[size].xs}
-      sm={sizes[size].sm}
-      md={sizes[size].md}
-      lg={sizes[size].lg}
-      xl={sizes[size].xl}
-    >
+    <WOTGrid size={props.size} style={props.style}>
       <FormControlLabel
         label={props.label}
         control={
@@ -38,7 +30,7 @@ export default function WOTRadioButton(props) {
           {props.note}
         </Typography>
       ) : null}
-    </Grid>
+    </WOTGrid>
   );
 }
 //

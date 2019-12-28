@@ -1,16 +1,11 @@
-import React, { Component } from "react";
-import {
-  Grid,
-  Button,
-  Tooltip,
-  LinearProgress,
-  Typography
-} from "@material-ui/core";
+import React, { Component, Fragment } from "react";
+import { Button, Tooltip, LinearProgress, Typography } from "@material-ui/core";
 import CloudUploadIcon from "@material-ui/icons/CloudUpload";
 import RestService from "../services/RestService.js";
 import { contentTypes, baseUrl } from "./../utils/Constants.js";
 import { texts } from "../data/WOTApplicationTexts.js";
 import WOTSnackBar from "./WOTSnackBar";
+import WOTGrid from "./WOTGrid.js";
 
 class WOTFileUpload extends Component {
   constructor(props) {
@@ -158,9 +153,9 @@ class WOTFileUpload extends Component {
 
   render() {
     return (
-      <Grid container style={this.props.style} alignItems="flex-start">
+      <Fragment>
         {!this.state.displayName ? (
-          <Grid item xs={12} style={{ padding: 5 }}>
+          <WOTGrid style={{ padding: 5 }}>
             <Typography
               style={{ paddingRight: 10 }}
               variant="body1"
@@ -201,25 +196,21 @@ class WOTFileUpload extends Component {
                 accept={contentTypes.pdf}
               />
             </Button>
-          </Grid>
+          </WOTGrid>
         ) : null}
         {this.state.uploading ? (
-          <Grid
-            item
-            xs={12}
+          <WOTGrid
             style={{
               marginTop: 20,
               padding: 10
             }}
           >
             <LinearProgress variant="query" />
-          </Grid>
+          </WOTGrid>
         ) : null}
 
         {this.state.displayName && !this.state.uploading ? (
-          <Grid
-            item
-            xs={12}
+          <WOTGrid
             style={{
               padding: 5
             }}
@@ -230,9 +221,9 @@ class WOTFileUpload extends Component {
               close
               onClose={event => this.handleFileCancel(event)}
             />
-          </Grid>
+          </WOTGrid>
         ) : null}
-      </Grid>
+      </Fragment>
     );
   }
 }

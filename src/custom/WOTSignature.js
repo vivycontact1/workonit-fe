@@ -1,7 +1,6 @@
 import React, { Component, Fragment } from "react";
 import SignaturePad from "react-signature-canvas";
-import { Grid, Button } from "@material-ui/core";
-import sizes from "./../utils/sizes.json";
+import { Button, Grid } from "@material-ui/core";
 import { texts } from "../data/WOTApplicationTexts.js";
 
 class WOTSignature extends Component {
@@ -62,11 +61,6 @@ class WOTSignature extends Component {
       <Fragment>
         <Grid
           item
-          xs={sizes[this.size].xs}
-          sm={sizes[this.size].sm}
-          md={sizes[this.size].md}
-          lg={sizes[this.size].lg}
-          xl={sizes[this.size].xl}
           ref={ref => {
             this.parent = ref;
           }}
@@ -85,7 +79,7 @@ class WOTSignature extends Component {
             onEnd={this.handleEnd}
           />
         </Grid>
-        <Grid item size="6" style={{ marginTop: 16 }}>
+        <Grid item style={{ marginTop: 16 }}>
           <Button type="button" variant="contained" onClick={this.clear}>
             {texts.clearSignature}
           </Button>

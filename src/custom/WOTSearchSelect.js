@@ -1,7 +1,7 @@
 import React, { Component } from "react";
-import { Grid, TextField } from "@material-ui/core";
+import { TextField } from "@material-ui/core";
 import Autocomplete from "@material-ui/lab/Autocomplete";
-import sizes from "./../utils/sizes.json";
+import WOTGrid from "./WOTGrid";
 
 class WOTSearchSelect extends Component {
   constructor(props) {
@@ -15,14 +15,7 @@ class WOTSearchSelect extends Component {
 
   render() {
     return (
-      <Grid
-        item
-        xs={sizes[this.size].xs}
-        sm={sizes[this.size].sm}
-        md={sizes[this.size].md}
-        lg={sizes[this.size].lg}
-        xl={sizes[this.size].xl}
-      >
+      <WOTGrid size={this.props.size} style={this.props.style}>
         <Autocomplete
           options={this.props.data}
           getOptionLabel={option => option.value}
@@ -46,7 +39,7 @@ class WOTSearchSelect extends Component {
           )}
         />
         {this.props.children}
-      </Grid>
+      </WOTGrid>
     );
   }
 }
