@@ -88,7 +88,6 @@ class Form101 extends Component {
   validateSubmit = values => {
     let isError = false;
     const errors = { employee: {}, others: {} };
-
     //signature
     if (!this.signature) {
       isError = true;

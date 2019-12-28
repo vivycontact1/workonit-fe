@@ -4,7 +4,6 @@ import { FormLabel, RadioGroup, FormControl } from "@material-ui/core";
 import WOTGrid from "./WOTGrid.js";
 
 export default function WOTRadioGroup(props) {
-  var size = props.size == null ? "12" : props.size;
   var labelStyle = props.labelStyle ? props.labelStyle : null;
   var style = props.style
     ? props.style

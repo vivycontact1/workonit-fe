@@ -1,6 +1,6 @@
 import React from "react";
 import { Field } from "react-final-form";
-import { FormControlLabel, Grid, Typography } from "@material-ui/core";
+import { FormControlLabel, Typography } from "@material-ui/core";
 import { Checkbox } from "final-form-material-ui";
 import WOTGrid from "./WOTGrid";
 
