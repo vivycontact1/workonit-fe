@@ -27,7 +27,7 @@ export default function WOTSection(props) {
           {props.title}
         </Typography>
       </CardContent>
-      <CardContent>
+      <CardContent style={{ padding: 8, paddingBottom: 16 }}>
         <Grid
           container
           alignItems="flex-start"

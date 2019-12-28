@@ -5,26 +5,17 @@ import { Field } from "react-final-form";
 import WOTDatePicker from "./WOTDatePicker";
 import DateFnsUtils from "@date-io/date-fns";
 import { MuiPickersUtilsProvider } from "@material-ui/pickers";
-import { Grid, Typography } from "@material-ui/core";
-import sizes from "./../utils/sizes.json";
+import { Typography } from "@material-ui/core";
 import heLocale from "date-fns/locale/he";
+import WOTGrid from "./WOTGrid";
 
 export default function WOTDate(props) {
   const requiredStr = value => (value ? undefined : "שדה חובה");
   var variant = props.variant == null ? "outlined" : props.variant;
-  var size = props.size == null ? "12" : props.size;
+
   var required = props.required ? true : false;
-  var style = props.style ? props.style : null;
   return (
-    <Grid
-      item
-      xs={sizes[size].xs}
-      sm={sizes[size].sm}
-      md={sizes[size].md}
-      lg={sizes[size].lg}
-      xl={sizes[size].xl}
-      style={style}
-    >
+    <WOTGrid size={props.size} style={props.style}>
       <MuiPickersUtilsProvider utils={DateFnsUtils} locale={heLocale}>
         <Field
           style={{ padding: 5, margin: 0 }}
@@ -47,7 +38,7 @@ export default function WOTDate(props) {
           {props.note}
         </Typography>
       ) : null}
-    </Grid>
+    </WOTGrid>
   );
 }
 //

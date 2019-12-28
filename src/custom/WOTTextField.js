@@ -1,9 +1,9 @@
 import React, { Component } from "react";
-import { Grid, Typography } from "@material-ui/core";
+import { Typography } from "@material-ui/core";
 import { Field } from "react-final-form";
 import { TextField } from "final-form-material-ui";
-import sizes from "./../utils/sizes.json";
 import { required } from "./../utils/ComponentUtils.js";
+import WOTGrid from "./WOTGrid.js";
 
 export default class WOTTextFeild extends Component {
   constructor(props) {
@@ -21,14 +21,7 @@ export default class WOTTextFeild extends Component {
 
   render() {
     return (
-      <Grid
-        item
-        xs={sizes[this.size].xs}
-        sm={sizes[this.size].sm}
-        md={sizes[this.size].md}
-        lg={sizes[this.size].lg}
-        xl={sizes[this.size].xl}
-      >
+      <WOTGrid size={this.props.size} style={this.props.style}>
         <Field
           style={{ padding: 5 }}
           fullWidth
@@ -44,14 +37,14 @@ export default class WOTTextFeild extends Component {
         />
         {this.props.note ? (
           <Typography
-            style={{ paddingLeft: 5, paddingRight: 5, paddingBottom: 15 }}
+            style={{ paddingBottom: 5, paddingRight: 5 }}
             variant="body2"
             color="textSecondary"
           >
             {this.props.note}
           </Typography>
         ) : null}
-      </Grid>
+      </WOTGrid>
     );
   }
 }

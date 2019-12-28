@@ -121,21 +121,20 @@ export const transformData = (
 ) => {
   let employee = {};
   //employee = values.employee;
-
   //employee
   if (values.employee) {
-    employee["first_name"] = values.employee.first_name;
-    employee["name"] = values.employee.name;
-    employee["id"] = values.employee.id;
-    employee["birth_date"] = transformDate(values.employee.birth_date);
-    employee["immigration_date"] = transformDate(
-      values.employee.immigration_date
-    );
-    employee["address"] = values.employee.address;
-    employee.address.city = city;
-    employee.address.street = values.employee.address.street;
-    employee.address.house_number = values.employee.address.house_number;
-    employee.address.zip_code = values.employee.address.zip_code;
+    employee["first_name"] = values.employee.first_name || null;
+    employee["name"] = values.employee.name || null;
+    employee["id"] = values.employee.id || null;
+    employee["birth_date"] = transformDate(values.employee.birth_date) || null;
+    employee["immigration_date"] =
+      transformDate(values.employee.immigration_date) || null;
+    employee["address"] = values.employee.address || null;
+    employee.address.city = city || null;
+    employee.address.street = values.employee.address.street || null;
+    employee.address.house_number =
+      values.employee.address.house_number || null;
+    employee.address.zip_code = values.employee.address.zip_code || null;
 
     //children goes here
     employee.children = values.children ? values.children : [];
@@ -143,14 +142,14 @@ export const transformData = (
       for (var c in employee.children) {
         if (employee.children[c]) {
           let child = employee.children[c];
-          child.birth_date = transformDate(child.birth_date);
+          child.birth_date = transformDate(child.birth_date) || null;
           child.custody = child.custody || false;
         }
       }
     }
-    employee["phone"] = values.employee.phone;
-    employee["mobile"] = values.employee.mobile;
-    employee["email"] = values.employee.email;
+    employee["phone"] = values.employee.phone || null;
+    employee["mobile"] = values.employee.mobile || null;
+    employee["email"] = values.employee.email || null;
     employee["gender"] = values.employee.gender;
     employee["marital_status"] = values.employee.marital_status;
     employee["israeli_resident"] = values.employee.israeli_resident;
@@ -210,7 +209,7 @@ export const transformData = (
       ? true
       : false;
     employee.additional_income["additional_income_source"] =
-      values.employee.additional_income.additional_income_source;
+      values.employee.additional_income.additional_income_source || null;
     employee.additional_income["utilize_additional_credits"] =
       values.employee.additional_income.utilize_additional_credits === "true"
         ? true
@@ -230,15 +229,13 @@ export const transformData = (
     employee.spouse = null;
   } else if (values.employee.spouse) {
     employee.spouse = {};
-    employee.spouse["first_name"] = values.employee.spouse.first_name;
-    employee.spouse["name"] = values.employee.spouse.name;
-    employee.spouse["id_number"] = values.employee.spouse.id_number;
-    employee.spouse["birth_date"] = transformDate(
-      values.employee.spouse.birth_date
-    );
-    employee.spouse["immigration_date"] = transformDate(
-      values.employee.spouse.immigration_date
-    );
+    employee.spouse["first_name"] = values.employee.spouse.first_name || null;
+    employee.spouse["name"] = values.employee.spouse.name || null;
+    employee.spouse["id_number"] = values.employee.spouse.id_number || null;
+    employee.spouse["birth_date"] =
+      transformDate(values.employee.spouse.birth_date) || null;
+    employee.spouse["immigration_date"] =
+      transformDate(values.employee.spouse.immigration_date) || null;
     employee.spouse["income_type"] = values.employee.spouse.income_type;
   }
 
@@ -292,12 +289,13 @@ export const transformData = (
     } else {
       employee.exemption.immigrant_or_returning_resident =
         values.others.immigrant_or_returning_resident;
-      employee.exemption.immigrant_or_returning_resident_since = transformDate(
-        values.others.immigrant_or_returning_resident_since
-      );
-      employee.exemption.immigrant_or_returning_resident_no_income_until = transformDate(
-        values.others.immigrant_or_returning_resident_no_income_until
-      );
+      employee.exemption.immigrant_or_returning_resident_since =
+        transformDate(values.others.immigrant_or_returning_resident_since) ||
+        null;
+      employee.exemption.immigrant_or_returning_resident_no_income_until =
+        transformDate(
+          values.others.immigrant_or_returning_resident_no_income_until
+        ) || null;
     }
 
     if (!values.exemptionreasons.DISCHARGED_SERVICE) {
@@ -311,9 +309,10 @@ export const transformData = (
       }
     } else {
       employee.exemption.start_service = transformDate(
-        values.others.start_service
+        values.others.start_service || null
       );
-      employee.exemption.end_service = transformDate(values.others.end_service);
+      employee.exemption.end_service =
+        transformDate(values.others.end_service) || null;
     }
   } else {
     employee.exemption = null;

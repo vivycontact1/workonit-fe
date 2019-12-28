@@ -4,6 +4,7 @@ import sizes from "./../utils/sizes.json";
 
 export default function WOTGrid(props) {
   var size = props.size == null ? "12" : props.size;
+  var style = props.style ? props.style : { marginTop: 5 };
   return (
     <Grid
       item
@@ -12,7 +13,7 @@ export default function WOTGrid(props) {
       md={sizes[size].md}
       lg={sizes[size].lg}
       xl={sizes[size].xl}
-      style={props.style}
+      style={style}
     >
       {props.children}
     </Grid>
