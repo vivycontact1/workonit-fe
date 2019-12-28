@@ -8,9 +8,10 @@ class WOTSearchSelect extends Component {
     super(props);
     this.variant = props.variant == null ? "outlined" : props.variant;
     this.size = props.size == null ? "12" : props.size;
+    this.state = {
+      error: false
+    };
   }
-  size = "12";
-  variant = null;
 
   render() {
     return (
@@ -21,18 +22,22 @@ class WOTSearchSelect extends Component {
         md={sizes[this.size].md}
         lg={sizes[this.size].lg}
         xl={sizes[this.size].xl}
-        style={{ paddingTop: 5, paddingRight: 10 }}
       >
         <Autocomplete
           options={this.props.data}
           getOptionLabel={option => option.value}
-          style={{ marginRight: -5, marginLeft: 5 }}
-          onChange={(event, value) =>
-            this.props.onChange(value ? value.value : null)
-          }
+          style={{ padding: 5 }}
+          onClose={event => {
+            let value = event.target.innerHTML;
+            this.setState({ error: value ? false : true });
+            this.props.onChange(event.target.innerHTML);
+          }}
           renderInput={params => (
             <TextField
               {...params}
+              InputLabelProps={{
+                style: { color: this.state.error ? "red" : null }
+              }}
               required={this.props.required}
               label={this.props.label}
               variant={this.variant}

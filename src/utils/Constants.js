@@ -10,14 +10,6 @@ export const theme = createMuiTheme({
     accent: green
   },
   overrides: {
-    MuiAppBar: {
-      colorSecondary: {
-        color: "#fff"
-      },
-      root: {
-        borderRadius: 4
-      }
-    },
     MuiGrid: {
       "spacing-xs-2": {
         margin: 0
@@ -38,7 +30,7 @@ export const classes = makeStyles(theme => ({
   }
 }));
 
-export const  baseUrl = "https://api.workonit.app";
+export const baseUrl = "https://api.workonit.app";
 
 export const contentTypes = {
   json: "application/json",

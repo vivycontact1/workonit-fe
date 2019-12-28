@@ -3,10 +3,10 @@ import { theme, classes, baseUrl } from "../utils/Constants.js";
 import RTL from "../utils/RTL.js";
 import { MuiThemeProvider, CssBaseline } from "@material-ui/core";
 import WOTSection from "../custom/WOTSection.js";
-import WOTTitle from "../custom/WOTTitle.js";
 import RestService from "../services/RestService.js";
 import { getAdditionalYear } from "../utils/ComponentUtils.js";
 import Form101 from "./Form101.js";
+import WOTSnackBar from "../custom/WOTSnackBar.js";
 
 const uuid = window.location.pathname.split("101/").pop();
 
@@ -71,7 +71,7 @@ class FormComponent extends Component {
               <CssBaseline />
               {!this.state.employer ? (
                 <WOTSection title="כרטיס עובד - טופס 101">
-                  <WOTTitle backgroundColor="orange" title={this.state.msg} />
+                  <WOTSnackBar variant="warning" message={this.state.msg} />
                 </WOTSection>
               ) : (
                 <Form101

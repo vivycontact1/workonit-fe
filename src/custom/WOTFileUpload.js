@@ -4,14 +4,13 @@ import {
   Button,
   Tooltip,
   LinearProgress,
-  IconButton
+  Typography
 } from "@material-ui/core";
 import CloudUploadIcon from "@material-ui/icons/CloudUpload";
-import DeleteIcon from "@material-ui/icons/Delete";
-import WOTMessage from "./WOTMessage";
 import RestService from "../services/RestService.js";
 import { contentTypes, baseUrl } from "./../utils/Constants.js";
 import { texts } from "../data/WOTApplicationTexts.js";
+import WOTSnackBar from "./WOTSnackBar";
 
 class WOTFileUpload extends Component {
   constructor(props) {
@@ -159,35 +158,58 @@ class WOTFileUpload extends Component {
 
   render() {
     return (
-      <Grid container style={this.props.style}>
-        <Grid item xs={12}>
-          <Button
-            disabled={this.state.uploadDisabled}
-            onChange={event => this.handleUploadFile(event)}
-            component="label"
-          >
-            <Tooltip title={texts.attachFiles}>
-              {this.state.uploadDisabled ? (
-                <CloudUploadIcon style={{ fontSize: "30px" }}></CloudUploadIcon>
-              ) : (
-                <CloudUploadIcon
-                  style={{ fontSize: "30px", color: "green" }}
-                ></CloudUploadIcon>
-              )}
-            </Tooltip>
-            <input
-              type="file"
-              style={{ display: "none" }}
-              accept={contentTypes.pdf}
-            />
-          </Button>
-        </Grid>
+      <Grid container style={this.props.style} alignItems="flex-start">
+        {!this.state.displayName ? (
+          <Grid item xs={12} style={{ padding: 5 }}>
+            <Typography
+              style={{ paddingRight: 10 }}
+              variant="body1"
+              color="textSecondary"
+            >
+              {this.props.title}
+            </Typography>
+
+            <Button
+              style={
+                this.props.title
+                  ? { padding: 0 }
+                  : {
+                      paddingTop: 12,
+                      paddingLeft: 10,
+                      paddingRight: 10,
+                      paddingBottom: 14
+                    }
+              }
+              disabled={this.state.uploadDisabled}
+              onChange={event => this.handleUploadFile(event)}
+              component="label"
+            >
+              <Tooltip title={texts.attachFiles}>
+                {this.state.uploadDisabled ? (
+                  <CloudUploadIcon
+                    style={{ fontSize: "30px" }}
+                  ></CloudUploadIcon>
+                ) : (
+                  <CloudUploadIcon
+                    style={{ fontSize: "30px", color: "green" }}
+                  ></CloudUploadIcon>
+                )}
+              </Tooltip>
+              <input
+                type="file"
+                style={{ display: "none" }}
+                accept={contentTypes.pdf}
+              />
+            </Button>
+          </Grid>
+        ) : null}
         {this.state.uploading ? (
           <Grid
             item
-            xs={10}
+            xs={12}
             style={{
-              marginRight: 20
+              marginTop: 20,
+              padding: 10
             }}
           >
             <LinearProgress variant="query" />
@@ -195,22 +217,19 @@ class WOTFileUpload extends Component {
         ) : null}
 
         {this.state.displayName && !this.state.uploading ? (
-          <Grid container>
-            <Grid item xs={10}>
-              <WOTMessage type="file" title={this.state.displayName} />
-            </Grid>
-            <Grid item xs={2}>
-              <IconButton
-                aria-label="delete"
-                onClick={event => this.handleFileCancel(event)}
-              >
-                <DeleteIcon
-                  style={{
-                    fontSize: "20px"
-                  }}
-                />
-              </IconButton>
-            </Grid>
+          <Grid
+            item
+            xs={12}
+            style={{
+              padding: 5
+            }}
+          >
+            <WOTSnackBar
+              variant="success"
+              message={this.state.displayName}
+              close
+              onClose={event => this.handleFileCancel(event)}
+            />
           </Grid>
         ) : null}
       </Grid>

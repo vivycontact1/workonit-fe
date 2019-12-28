@@ -7,13 +7,14 @@ import DateFnsUtils from "@date-io/date-fns";
 import { MuiPickersUtilsProvider } from "@material-ui/pickers";
 import { Grid, Typography } from "@material-ui/core";
 import sizes from "./../utils/sizes.json";
+import heLocale from "date-fns/locale/he";
 
 export default function WOTDate(props) {
   const requiredStr = value => (value ? undefined : "שדה חובה");
   var variant = props.variant == null ? "outlined" : props.variant;
   var size = props.size == null ? "12" : props.size;
   var required = props.required ? true : false;
-
+  var style = props.style ? props.style : null;
   return (
     <Grid
       item
@@ -22,11 +23,11 @@ export default function WOTDate(props) {
       md={sizes[size].md}
       lg={sizes[size].lg}
       xl={sizes[size].xl}
-      style={{ marginTop: -5, paddingBottom: 5 }}
+      style={style}
     >
-      <MuiPickersUtilsProvider utils={DateFnsUtils}>
+      <MuiPickersUtilsProvider utils={DateFnsUtils} locale={heLocale}>
         <Field
-          style={{ paddingLeft: 20, marginRight: 10 }}
+          style={{ padding: 5, margin: 0 }}
           name={props.name}
           required={required}
           component={WOTDatePicker}

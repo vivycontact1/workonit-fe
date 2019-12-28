@@ -23,12 +23,11 @@ import WOTRadioButton from "../custom/WOTRadioButton.js";
 import WOTDate from "../custom/WOTDate.js";
 import WOTSearchSelect from "../custom/WOTSearchSelect";
 import WOTSection from "../custom/WOTSection.js";
-import WOTTitle from "../custom/WOTTitle.js";
+import WOTSnackBar from "../custom/WOTSnackBar.js";
 import WOTRadioGroup from "../custom/WOTRadioGroup.js";
 import WOTCheckBox from "../custom/WOTCheckBox.js";
 import WOTCheckBoxGroup from "../custom/WOTCheckBoxGroup.js";
 import WOTBoxWrapper from "../custom/WOTBoxWrapper.js";
-import WOTMessage from "../custom/WOTMessage.js";
 import WOTGrid from "../custom/WOTGrid.js";
 import WOTFileUpload from "../custom/WOTFileUpload.js";
 import RestService from "../services/RestService.js";
@@ -52,7 +51,8 @@ class Form101 extends Component {
       attachments: null,
       errors: { employee: {}, others: {} },
       city: null,
-      settlement: null
+      settlement: null,
+      validate: false
     };
     this.restService = new RestService();
     this.signature = null;
@@ -104,7 +104,7 @@ class Form101 extends Component {
     //city
     if (!this.state.city) {
       isError = true;
-      errors.cityMsg = "שדה חובה";
+      errors.city = "שדה חובה";
     }
     if (!values.employee.gender) {
       errors.employee["gender"] = true;
@@ -245,8 +245,13 @@ class Form101 extends Component {
   };
 
   setCity = city => {
+    const errors = this.state.errors;
+    errors.city = !city ? "שדה חובה" : null;
+
     this.setState({
-      city: city
+      city: city,
+      validate: true,
+      errors: errors
     });
   };
 
@@ -292,7 +297,7 @@ class Form101 extends Component {
       });
   };
 
-  validate = values => {
+  validate = (values, errors) => {
     /*const errors = {
       employer: {
         name: "",
@@ -453,7 +458,7 @@ class Form101 extends Component {
                       data={appData.settlements}
                       required={true}
                     >
-                      <ValidationMsg msg={this.state.errors.cityMsg} />
+                      <ValidationMsg msg={this.state.errors.city} />
                     </WOTSearchSelect>
                     <WOTTextFeild
                       size="3"
@@ -765,17 +770,19 @@ class Form101 extends Component {
                       name="employee.current_employer_income.scholarship"
                     />
                     {this.differentIncomeCounter > 1 ? (
-                      <WOTMessage
-                        type="warning"
-                        title={texts.incomeValidation}
-                      />
+                      <Fragment>
+                        <WOTSnackBar
+                          message={texts.incomeValidation}
+                          variant="warning"
+                        />
+                      </Fragment>
                     ) : null}
                     {values.employee &&
                     values.employee.current_employer_income
                       .additional_income ? (
-                      <WOTMessage
-                        type="error"
-                        title={texts.incomeAnotherSalaryFullCaution}
+                      <WOTSnackBar
+                        variant="error"
+                        message={texts.incomeAnotherSalaryFullCaution}
                       />
                     ) : null}
                     <WOTDate
@@ -1015,16 +1022,16 @@ class Form101 extends Component {
                     </WOTSection>
                   ) : (
                     <WOTSection title={texts.sectionSpouseDetails}>
-                      <WOTTitle
-                        backgroundColor="orange"
-                        title={texts.onlyMarriedMsg}
+                      <WOTSnackBar
+                        variant="warning"
+                        message={texts.onlyMarriedMsg}
                       />
                     </WOTSection>
                   )}
                   <WOTSection title={texts.sectionChangesDuringYear}>
-                    <WOTTitle
-                      backgroundColor="orange"
-                      title={texts.sectionChangesDuringYearMsg}
+                    <WOTSnackBar
+                      variant="warning"
+                      message={texts.sectionChangesDuringYearMsg}
                     />
                   </WOTSection>
                   {values.employee.additional_income
@@ -1068,9 +1075,9 @@ class Form101 extends Component {
                               action={this.uploadHandler}
                             />
                             {values.is_additional_income !== "false" ? (
-                              <WOTMessage
-                                type="error"
-                                title={texts.blindAdditionalIncomeCautionMsg}
+                              <WOTSnackBar
+                                variant="error"
+                                message={texts.blindAdditionalIncomeCautionMsg}
                               />
                             ) : null}
                           </WOTGrid>
@@ -1085,7 +1092,6 @@ class Form101 extends Component {
                         />
                         {values.exemptionreasons.CREDITED_SETTLEMENT ? (
                           <Grid container>
-                            {}
                             <WOTDate
                               size="4"
                               name="others.settlement_since"
@@ -1093,7 +1099,7 @@ class Form101 extends Component {
                               required={true}
                             />
                             <WOTSearchSelect
-                              size="3"
+                              size="4"
                               onChange={this.setCreditedSettlement}
                               label={texts.settlement}
                               data={appData.credited_settlements}
@@ -1104,15 +1110,9 @@ class Form101 extends Component {
                               />
                             </WOTSearchSelect>
                             <WOTGrid size="4">
-                              <Typography
-                                style={{ paddingRight: 10 }}
-                                variant="body1"
-                                color="textSecondary"
-                              >
-                                {texts.approvalOfAuthority}
-                              </Typography>
                               <WOTFileUpload
                                 uuid={this.props.uuid}
+                                title={texts.approvalOfAuthority}
                                 type="CREDITED_SETTLEMENT_AUTHORITY_CONFIRMATION"
                                 action={this.uploadHandler}
                               />
@@ -1171,11 +1171,14 @@ class Form101 extends Component {
                               ) : null}
                             </WOTGrid>
                             <WOTGrid size="12">
+                              <FormLabel component="legend">
+                                {texts.immigrant_or_returning_resident_no_income_until_title +
+                                  "*"}
+                              </FormLabel>
                               <WOTDate
+                                style={{ marginTop: -15, paddingBottom: 5 }}
                                 name="others.immigrant_or_returning_resident_no_income_until"
-                                label={
-                                  texts.immigrant_or_returning_resident_no_income_until_title
-                                }
+                                label="date until"
                                 required={true}
                                 note={texts.eligibilityPeriodContactNoteMsg}
                               />
@@ -1543,9 +1546,9 @@ class Form101 extends Component {
                     </WOTSection>
                   ) : (
                     <WOTSection title={texts.sectionTaxExemption}>
-                      <WOTTitle
-                        backgroundColor="orange"
-                        title={texts.sectionTaxExemptionNotApplicableMsg}
+                      <WOTSnackBar
+                        variant="warning"
+                        message={texts.sectionTaxExemptionNotApplicableMsg}
                       />
                     </WOTSection>
                   )}
