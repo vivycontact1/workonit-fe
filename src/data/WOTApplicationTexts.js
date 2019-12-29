@@ -181,8 +181,6 @@ export const texts = {
   newImmigrant: "עולה חדש/ה",
   resident: "תושב/ת חוזר/ת",
   //dated goes here
-  immigrationCertificateMsg: "תעודת עולה ",
-  residentApprovalMsg: 'אישור משרד הקליטה (תעודת "תושב חוזר" מעל 6 שנים)',
   //attachFiles goes here
   noIncomeFromStartOfYearToDate:
       "עד תאריך בשנת המס הנוכחית",
