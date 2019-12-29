@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import { Typography } from "@material-ui/core";
+import { Typography, Link } from "@material-ui/core";
 import { Field } from "react-final-form";
 import { TextField } from "final-form-material-ui";
 import { required } from "./../utils/ComponentUtils.js";
@@ -42,6 +42,11 @@ export default class WOTTextFeild extends Component {
             color="textSecondary"
           >
             {this.props.note}
+            {this.props.link ? (
+                <Link href={this.props.link}>
+                  &nbsp;{this.props.link_text}
+                </Link>
+            ) : null}
           </Typography>
         ) : null}
       </WOTGrid>

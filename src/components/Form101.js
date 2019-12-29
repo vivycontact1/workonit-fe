@@ -400,14 +400,14 @@ class Form101 extends Component {
                 size="6"
                 name="employee.first_name"
                 label={texts.firstName}
-                note={texts.employeeFirstNameNote}
+                note={texts.note_asMentionedInID}
                 required
               />
               <WOTTextFeild
                 size="6"
                 name="employee.name"
                 label={texts.lastName}
-                note={texts.employeeFirstNameNote}
+                note={texts.note_asMentionedInID}
                 required
               />
               <WOTTextFeild
@@ -461,6 +461,8 @@ class Form101 extends Component {
                 name="employee.address.zip_code"
                 label={texts.zipCode}
                 note={texts.zipCodeNote}
+                link="https://mypost.israelpost.co.il/%D7%A9%D7%99%D7%A8%D7%95%D7%AA%D7%99%D7%9D/%D7%90%D7%99%D7%AA%D7%95%D7%A8-%D7%9E%D7%99%D7%A7%D7%95%D7%93/"
+                link_text={texts.postWebsiteNote}
               />
               <WOTTextFeild
                 size="6"
@@ -480,7 +482,7 @@ class Form101 extends Component {
               />
               <WOTRadioGroup
                 size="3"
-                label={texts.gender + "*"}
+                label={"* " + texts.gender}
                 error={
                   !values.employee.gender && this.state.errors.employee.gender
                 }
@@ -498,7 +500,7 @@ class Form101 extends Component {
               </WOTRadioGroup>
               <WOTRadioGroup
                 size="3"
-                label={texts.maritalStatus + "*"}
+                label={"* " + texts.maritalStatus}
                 error={
                   !values.employee.marital_status &&
                   this.state.errors.employee.marital_status
@@ -525,9 +527,11 @@ class Form101 extends Component {
                   value="WIDOWER"
                 />
                 <WOTRadioButton
-                  label={texts.seperate}
+                  label={texts.separate}
                   name="employee.marital_status"
                   value="SEPARATED"
+                  note={values.employee &&
+                        values.employee.marital_status === "SEPARATED" ? texts.separateNote : ""}
                 />
                 {values.employee &&
                 values.employee.marital_status === "SEPARATED" ? (
@@ -540,7 +544,7 @@ class Form101 extends Component {
               </WOTRadioGroup>
               <WOTRadioGroup
                 size="2"
-                label={texts.israeliResident + "*"}
+                label={"* " + texts.israeliResident}
                 error={
                   !values.employee.israeli_resident &&
                   this.state.errors.employee.israeli_resident
@@ -559,7 +563,7 @@ class Form101 extends Component {
               </WOTRadioGroup>
               <WOTRadioGroup
                 size="2"
-                label={texts.kibbutzMember + "*"}
+                label={"* " + texts.kibbutzMember}
                 error={
                   !values.employee.kibbutz_member &&
                   this.state.errors.employee.kibbutz_member
@@ -578,7 +582,7 @@ class Form101 extends Component {
               </WOTRadioGroup>
               <WOTRadioGroup
                 size="2"
-                label={texts.healthFund + "*"}
+                label={"* " + texts.healthFund}
                 error={
                   !values.is_health_fund && this.state.errors.is_health_fund
                 }
@@ -600,7 +604,7 @@ class Form101 extends Component {
                 />
                 {values.employee && values.is_health_fund === "true" ? (
                   <WOTRadioGroup
-                    label={texts.healthFundCashierName + "*"}
+                    label={"* " + texts.healthFundCashierName}
                     error={
                       !values.employee.health_fund &&
                       this.state.errors.employee.health_fund
@@ -707,7 +711,7 @@ class Form101 extends Component {
             >
               <WOTGrid>
                 <FormLabel component="legend">
-                  {texts.employerIncomeAccept + "*"}
+                  {"* " + texts.employerIncomeAccept}
                 </FormLabel>
               </WOTGrid>
               <WOTCheckBox
@@ -758,8 +762,9 @@ class Form101 extends Component {
               {values.employee &&
               values.employee.current_employer_income.additional_income ? (
                 <WOTSnackBar
-                  variant="error"
+                  variant="info"
                   message={texts.incomeAnotherSalaryFullCaution}
+                  extraLines={texts.incomeAnotherSalaryExtraDetails}
                 />
               ) : null}
               <WOTDate
@@ -771,7 +776,7 @@ class Form101 extends Component {
             <WOTSection title={texts.sectionOtherIncomeDetails}>
               <WOTRadioGroup
                 labelStyle={{ paddingBottom: 20 }}
-                label={texts.haveOtherIncomeQn + "*"}
+                label={"* " + texts.haveOtherIncomeQn}
               >
                 <WOTRadioButton
                   label={texts.noOtherIncome}
@@ -809,7 +814,7 @@ class Form101 extends Component {
                 >
                   <WOTGrid>
                     <FormLabel component="legend">
-                      {texts.additionalIncomeBreakDown + "*"}
+                      {"* " + texts.additionalIncomeBreakDown}
                     </FormLabel>
                   </WOTGrid>
                   <WOTCheckBox
@@ -848,8 +853,7 @@ class Form101 extends Component {
                     name="employee.additional_income.is_additional_income_source"
                     required
                   />
-                  {values.employee.additional_income
-                    .is_additional_income_source ? (
+                  {values.employee.additional_income.is_additional_income_source ? (
                     <WOTTextFeild
                       name="employee.additional_income.additional_income_source"
                       label={texts.additionalIncomeFromOtherSourceDetails}
@@ -857,7 +861,7 @@ class Form101 extends Component {
                     />
                   ) : null}
                   <WOTRadioGroup
-                    label={texts.credits + "*"}
+                    label={"* " + texts.credits}
                     error={
                       !values.employee.additional_income
                         .utilize_additional_credits &&
@@ -865,12 +869,12 @@ class Form101 extends Component {
                     }
                   >
                     <WOTRadioButton
-                      label={texts.likeToRecieveCreditBasedOnSectionD}
+                      label={texts.likeToReceiveCreditBasedOnSectionD}
                       name="employee.additional_income.utilize_additional_credits"
                       value="true"
                     />
                     <WOTRadioButton
-                      label={texts.recievingCreditsFromOthers}
+                      label={texts.receivingCreditsFromOthers}
                       name="employee.additional_income.utilize_additional_credits"
                       value="false"
                     />
@@ -897,14 +901,14 @@ class Form101 extends Component {
                     size="4"
                     name="employee.spouse.first_name"
                     label={texts.firstName}
-                    note={texts.employeeFirstNameNote}
+                    note={texts.note_asMentionedInID}
                     required
                   />
                   <WOTTextFeild
                     size="4"
                     name="employee.spouse.name"
                     label={texts.lastName}
-                    note={texts.employeeFirstNameNote}
+                    note={texts.note_asMentionedInID}
                     required
                   />
                   <WOTTextFeild
@@ -977,7 +981,6 @@ class Form101 extends Component {
                 <WOTSnackBar
                   variant="warning"
                   message={texts.onlyMarriedMsg}
-                  extraLines={["slfjglfgk", "sdljgaslfkg", "ljdflaksdgl"]}
                 />
               )}
             </WOTSection>
@@ -1038,7 +1041,7 @@ class Form101 extends Component {
                   {/*3 */}
                   <WOTBoxWrapper>
                     <WOTCheckBox
-                      label={texts.residentOfEzraExemption}
+                      label={texts.residentOfCreditedSettlementExemption}
                       name="exemptionreasons.CREDITED_SETTLEMENT"
                     />
                     {values.exemptionreasons.CREDITED_SETTLEMENT ? (
@@ -1122,12 +1125,11 @@ class Form101 extends Component {
                         </WOTGrid>
                         <WOTGrid>
                           <FormLabel component="legend">
-                            {texts.immigrant_or_returning_resident_no_income_until_title +
-                              "*"}
+                            {"* " + texts.immigrant_or_returning_resident_no_income_until_title}
                           </FormLabel>
                           <WOTDate
                             name="others.immigrant_or_returning_resident_no_income_until"
-                            label="date until"
+                            label={texts.noIncomeFromStartOfYearToDate}
                             required={true}
                             note={texts.eligibilityPeriodContactNoteMsg}
                           />
@@ -1489,7 +1491,7 @@ class Form101 extends Component {
               {values.others.is_tax_coordination ? (
                 <Fragment>
                   <WOTRadioGroup
-                    label={texts.reasonForRequest + "*"}
+                    label={"* " + texts.reasonForRequest}
                     error={
                       !values.others.tax_coordination &&
                       this.state.errors.others.tax_coordination
@@ -1522,9 +1524,10 @@ class Form101 extends Component {
                   {values.others.tax_coordination ===
                   "NO_INCOME_UNTIL_STARTING_CURRENT_WORK" ? (
                     <Fragment>
-                      <Typography variant="body2" color="textPrimary">
-                        {texts.taxCoordinationNoIncomeProof}
-                      </Typography>
+                      <WOTSnackBar
+                          variant="info"
+                          message={texts.taxCoordinationNoIncomeProof}
+                      />
 
                       <WOTFileUpload
                         uuid={this.props.uuid}
@@ -1540,9 +1543,10 @@ class Form101 extends Component {
                   {values.others.tax_coordination ===
                   "INCOME_TAX_ASSESSOR_APPROVAL" ? (
                     <Fragment>
-                      <Typography variant="body2" color="textPrimary">
-                        {texts.taxCoordinationTaxAccessorApproval}
-                      </Typography>
+                      <WOTSnackBar
+                          variant="info"
+                          message={texts.taxCoordinationTaxAccessorApproval}
+                      />
 
                       <WOTFileUpload
                         uuid={this.props.uuid}
