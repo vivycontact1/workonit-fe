@@ -240,11 +240,7 @@ export const transformData = (
   }
 
   //exemption - (attachments are added later)
-  if (
-    (!values.is_additional_income ||
-      !employee.additional_income.utilize_additional_credits) &&
-    values.exemptionreasons
-  ) {
+  if (values.exemptionreasons) {
     employee.exemption = {};
     let reasons = values.exemptionreasons;
     if (reasons) {
@@ -342,20 +338,6 @@ export const transformData = (
       delete attachments["id"];
     } else {
       employee.id.attachment = null;
-    }
-
-    //separated_confirmation
-    if (attachments["separated_confirmation"]) {
-      if (employee.marital_status === "SEPARATED") {
-        employee.separated_confirmation = {};
-        employee.separated_confirmation.file_name =
-          attachments["separated_confirmation"].file_name;
-        employee.separated_confirmation.signed_object =
-          attachments["separated_confirmation"].signed_object;
-      }
-      delete attachments["separated_confirmation"];
-    } else {
-      employee.separated_confirmation = null;
     }
 
     //tax_coordination and attachments;
