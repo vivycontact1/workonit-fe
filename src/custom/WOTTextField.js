@@ -43,7 +43,7 @@ export default class WOTTextFeild extends Component {
           >
             {this.props.note}
             {this.props.link ? (
-                <Link href={this.props.link}>
+                <Link href={this.props.link} target="_blank">
                   &nbsp;{this.props.link_text}
                 </Link>
             ) : null}
