@@ -240,7 +240,12 @@ export const transformData = (
   }
 
   //exemption - (attachments are added later)
-  if (values.exemptionreasons) {
+  if (
+    employee.additional_income &&
+    !employee.additional_income.utilize_additional_credits
+  ) {
+    employee.exemption = null;
+  } else if (values.exemptionreasons) {
     employee.exemption = {};
     let reasons = values.exemptionreasons;
     if (reasons) {
@@ -314,20 +319,8 @@ export const transformData = (
       employee.exemption.end_service =
         transformDate(values.others.end_service) || null;
     }
-  } else {
-    employee.exemption = null;
   }
 
-  //this will be removed
-  if (
-    employee.israeli_resident === "true" &&
-    employee.exemption &&
-    employee.exemption.reasons
-  ) {
-    employee.exemption.reasons.push("ISRAELI_RESIDENCE");
-  } else {
-    employee.exemption = { reasons: ["ISRAELI_RESIDENCE"], attachments: null };
-  }
   //attachments
   if (attachments) {
     if (attachments["id"]) {
@@ -338,6 +331,20 @@ export const transformData = (
       delete attachments["id"];
     } else {
       employee.id.attachment = null;
+    }
+
+    //separated_confirmation
+    if (attachments["separated_confirmation"]) {
+      if (employee.marital_status === "SEPARATED") {
+        employee.separated_confirmation = {};
+        employee.separated_confirmation.file_name =
+          attachments["separated_confirmation"].file_name;
+        employee.separated_confirmation.signed_object =
+          attachments["separated_confirmation"].signed_object;
+      }
+      delete attachments["separated_confirmation"];
+    } else {
+      employee.separated_confirmation = null;
     }
 
     //tax_coordination and attachments;

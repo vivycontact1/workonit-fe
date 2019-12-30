@@ -71,6 +71,7 @@ export default function WOTSnackBar(props) {
 
   return (
     <SnackbarContent
+      style={{ width: "98%" }}
       className={clsx(classes[variant], className)}
       aria-describedby="client-snackbar"
       message={

@@ -172,6 +172,7 @@ class Form101 extends Component {
       }
       if (!values.employee.additional_income.utilize_additional_credits) {
         errors.employee["utilize_additional_credits"] = true;
+        isError = true;
       }
     }
 
@@ -530,14 +531,18 @@ class Form101 extends Component {
                   label={texts.separate}
                   name="employee.marital_status"
                   value="SEPARATED"
-                  note={values.employee &&
-                        values.employee.marital_status === "SEPARATED" ? texts.separateNote : ""}
+                  note={
+                    values.employee &&
+                    values.employee.marital_status === "SEPARATED"
+                      ? texts.separateNote
+                      : null
+                  }
                 />
                 {values.employee &&
                 values.employee.marital_status === "SEPARATED" ? (
                   <WOTFileUpload
                     uuid={this.props.uuid}
-                    type="seperate"
+                    type="separated_confirmation"
                     action={this.uploadHandler}
                   />
                 ) : null}
@@ -853,7 +858,8 @@ class Form101 extends Component {
                     name="employee.additional_income.is_additional_income_source"
                     required
                   />
-                  {values.employee.additional_income.is_additional_income_source ? (
+                  {values.employee.additional_income
+                    .is_additional_income_source ? (
                     <WOTTextFeild
                       name="employee.additional_income.additional_income_source"
                       label={texts.additionalIncomeFromOtherSourceDetails}
@@ -978,10 +984,7 @@ class Form101 extends Component {
                   </WOTRadioGroup>
                 </Fragment>
               ) : (
-                <WOTSnackBar
-                  variant="warning"
-                  message={texts.onlyMarriedMsg}
-                />
+                <WOTSnackBar variant="warning" message={texts.onlyMarriedMsg} />
               )}
             </WOTSection>
             <WOTSection title={texts.sectionChangesDuringYear}>
@@ -991,10 +994,14 @@ class Form101 extends Component {
               />
             </WOTSection>
             <WOTSection title={texts.sectionTaxExemption}>
-              {values.employee.additional_income.utilize_additional_credits ===
-                null ||
+              {values.is_additional_income === "true" &&
               values.employee.additional_income.utilize_additional_credits ===
-                "true" ? (
+                "false" ? (
+                <WOTSnackBar
+                  variant="warning"
+                  message={texts.sectionTaxExemptionNotApplicableMsg}
+                />
+              ) : (
                 <Fragment>
                   <WOTBoxWrapper>
                     {/*1 */}
@@ -1125,7 +1132,8 @@ class Form101 extends Component {
                         </WOTGrid>
                         <WOTGrid>
                           <FormLabel component="legend">
-                            {"* " + texts.immigrant_or_returning_resident_no_income_until_title}
+                            {"* " +
+                              texts.immigrant_or_returning_resident_no_income_until_title}
                           </FormLabel>
                           <WOTDate
                             name="others.immigrant_or_returning_resident_no_income_until"
@@ -1475,11 +1483,6 @@ class Form101 extends Component {
                     </Fragment>
                   </WOTBoxWrapper>
                 </Fragment>
-              ) : (
-                <WOTSnackBar
-                  variant="warning"
-                  message={texts.sectionTaxExemptionNotApplicableMsg}
-                />
               )}
             </WOTSection>
             <WOTSection title={texts.sectionTaxCoordination}>
@@ -1525,8 +1528,8 @@ class Form101 extends Component {
                   "NO_INCOME_UNTIL_STARTING_CURRENT_WORK" ? (
                     <Fragment>
                       <WOTSnackBar
-                          variant="info"
-                          message={texts.taxCoordinationNoIncomeProof}
+                        variant="info"
+                        message={texts.taxCoordinationNoIncomeProof}
                       />
 
                       <WOTFileUpload
@@ -1544,8 +1547,8 @@ class Form101 extends Component {
                   "INCOME_TAX_ASSESSOR_APPROVAL" ? (
                     <Fragment>
                       <WOTSnackBar
-                          variant="info"
-                          message={texts.taxCoordinationTaxAccessorApproval}
+                        variant="info"
+                        message={texts.taxCoordinationTaxAccessorApproval}
                       />
 
                       <WOTFileUpload
