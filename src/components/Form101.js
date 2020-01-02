@@ -776,6 +776,7 @@ class Form101 extends Component {
                 name="employee.current_employer_income.start_date"
                 label={texts.incomeTaxYearDateCommencement}
                 required
+                currentyear={values.year}
               />
             </WOTSection>
             <WOTSection title={texts.sectionOtherIncomeDetails}>

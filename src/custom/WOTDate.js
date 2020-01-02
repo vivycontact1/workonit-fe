@@ -14,6 +14,27 @@ export default function WOTDate(props) {
   var variant = props.variant == null ? "outlined" : props.variant;
 
   var required = props.required ? true : false;
+
+  var maxDate = new Date();
+  var minDate = new Date(1910, 0, 1);
+  var invalidDateMessage = "התאריך אינו תקני, אנא בחר תאריך אחר";
+  var minDateMessage = invalidDateMessage;
+  var maxDateMessage = "לא ניתן לבחור תאריך עתידי, אנא בחר תאריך אחר";
+  if (props.currentyear) {
+    maxDate =
+      props.currentyear === new Date().getFullYear().toString()
+        ? new Date()
+        : new Date(props.currentyear, 11, 31);
+    //last day of last year
+    minDate = new Date(props.currentyear, 0, 1);
+    invalidDateMessage = "התאריך אינו תקני, אנא בחר תאריך אחר";
+    minDateMessage =
+      "התאריך חייב להיות בשנת המס של הטופס הנוכחי" +
+      " (" +
+      props.currentyear +
+      ")";
+    maxDateMessage = minDateMessage;
+  }
   return (
     <WOTGrid size={props.size} style={props.style}>
       <MuiPickersUtilsProvider utils={DateFnsUtils} locale={heLocale}>
@@ -26,7 +47,13 @@ export default function WOTDate(props) {
           margin="normal"
           label={props.label}
           variant={variant}
+          currentyear={props.currentyear}
           validate={required ? requiredStr : false}
+          maxDate={maxDate}
+          minDate={minDate}
+          invalidDateMessage={invalidDateMessage}
+          minDateMessage={minDateMessage}
+          maxDateMessage={maxDateMessage}
         />
       </MuiPickersUtilsProvider>
       {props.note ? (

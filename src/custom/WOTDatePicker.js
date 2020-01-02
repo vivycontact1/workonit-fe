@@ -5,7 +5,17 @@ import { KeyboardDatePicker } from "@material-ui/pickers";
 
 export default function WOTDatePicker(props) {
   const {
-    input: { name, onChange, variant, value, ...restInput },
+    input: {
+      name,
+      onChange,
+      variant,
+      value,
+      currentyear,
+      invalidDateMessage,
+      minDateMessage,
+      maxDateMessage,
+      ...restInput
+    },
     meta,
     ...rest
   } = props;
@@ -23,7 +33,11 @@ export default function WOTDatePicker(props) {
       inputVariant={props.variant}
       onChange={onChange}
       value={value === "" ? null : value}
-      maxDate={new Date()}
+      maxDate={props.maxDate}
+      invalidDateMessage={props.invalidDateMessage}
+      minDateMessage={props.minDateMessage}
+      maxDateMessage={props.maxDateMessage}
+      minDate={props.minDate}
     />
   );
 }
