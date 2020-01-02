@@ -18,8 +18,15 @@ export const getAdditionalYear = currentDate => {
   return null;
 };
 
+export const serverDateFormat = date => {
+  const fYear = date.getFullYear()
+  const fMonth = new String(date.getMonth() + 1).padStart(2, "0")
+  const fDay = new String(date.getDate()).padStart(2, "0")
+  return `${fYear}-${fMonth}-${fDay}`
+}
+
 export const transformDate = date => {
-  return date && date instanceof Date ? date.toISOString().split("T")[0] : date;
+  return date && date instanceof Date ? serverDateFormat(date) : date;
 };
 
 export const validParent = (children, currentDate) => {
