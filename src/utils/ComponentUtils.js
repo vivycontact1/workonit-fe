@@ -154,7 +154,7 @@ export const transformData = (
     employee["marital_status"] = values.employee.marital_status;
     employee["israeli_resident"] = values.employee.israeli_resident;
     employee["kibbutz_member"] = values.employee.kibbutz_member;
-    if (values.employee.is_health_fund !== "true") {
+    if (values.is_health_fund !== "true") {
       employee.health_fund = null;
     } else {
       employee["health_fund"] = values.employee.health_fund;
