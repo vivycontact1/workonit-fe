@@ -532,16 +532,11 @@ class Form101 extends Component {
                   label={texts.separate}
                   name="employee.marital_status"
                   value="SEPARATED"
-                  note={
-                    values.employee &&
-                    values.employee.marital_status === "SEPARATED"
-                      ? texts.separateNote
-                      : null
-                  }
                 />
                 {values.employee &&
                 values.employee.marital_status === "SEPARATED" ? (
                   <WOTFileUpload
+                    title={texts.separateNote}
                     uuid={this.props.uuid}
                     type="separated_confirmation"
                     action={this.uploadHandler}
