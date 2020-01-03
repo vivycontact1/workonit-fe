@@ -14,6 +14,7 @@ export default function WOTDatePicker(props) {
       invalidDateMessage,
       minDateMessage,
       maxDateMessage,
+      openTo,
       ...restInput
     },
     meta,
@@ -40,6 +41,7 @@ export default function WOTDatePicker(props) {
       minDate={props.minDate}
       okLabel="אישור"
       cancelLabel="ביטול"
+      openTo={props.openTo}
     />
   );
 }
