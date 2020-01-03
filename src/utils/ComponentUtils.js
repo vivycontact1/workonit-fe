@@ -20,8 +20,8 @@ export const getAdditionalYear = currentDate => {
 
 export const serverDateFormat = date => {
   const fYear = date.getFullYear()
-  const fMonth = new String(date.getMonth() + 1).padStart(2, "0")
-  const fDay = new String(date.getDate()).padStart(2, "0")
+  const fMonth = ("" + (date.getMonth() + 1)).padStart(2, "0")
+  const fDay = ("" + date.getDate()).padStart(2, "0")
   return `${fYear}-${fMonth}-${fDay}`
 }
 

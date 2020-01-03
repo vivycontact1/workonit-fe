@@ -1,6 +1,6 @@
-import { blue, orange, green } from "@material-ui/core/colors";
-import { createMuiTheme } from "@material-ui/core";
-import { makeStyles } from "@material-ui/core/styles";
+import {green} from "@material-ui/core/colors";
+import {createMuiTheme} from "@material-ui/core";
+import {makeStyles} from "@material-ui/core/styles";
 
 export const theme = createMuiTheme({
   direction: "rtl",
@@ -32,6 +32,7 @@ export const classes = makeStyles(theme => ({
 }));
 
 export const baseUrl = "https://api.workonit.app";
+// export const baseUrl = "http://localhost:8000";
 
 export const contentTypes = {
   json: "application/json",
