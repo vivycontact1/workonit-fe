@@ -21,6 +21,7 @@ export default function WOTDate(props) {
   var minDateMessage = invalidDateMessage;
   var maxDateMessage = "לא ניתן לבחור תאריך עתידי, אנא בחר תאריך אחר";
   var openTo = "year";
+  var views = ["year", "month", "date"];
   if (props.currentyear) {
     maxDate =
       props.currentyear === new Date().getFullYear().toString()
@@ -35,7 +36,8 @@ export default function WOTDate(props) {
       props.currentyear +
       ")";
     maxDateMessage = minDateMessage;
-    openTo = "date";
+    openTo = "month";
+    views = ["month", "date"];
   }
   return (
     <WOTGrid size={props.size} style={props.style}>
@@ -57,6 +59,7 @@ export default function WOTDate(props) {
           minDateMessage={minDateMessage}
           maxDateMessage={maxDateMessage}
           openTo={openTo}
+          views={views}
         />
       </MuiPickersUtilsProvider>
       {props.note ? (
