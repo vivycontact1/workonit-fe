@@ -5,9 +5,10 @@ import { makeStyles } from "@material-ui/core/styles";
 export const theme = createMuiTheme({
   direction: "rtl",
   palette: {
-    primary: blue,
-    secondary: orange,
-    accent: green
+    primary: { main: "#152E38", contrastText: "#fff" },
+    secondary: { main: "#EAB527", contrastText: "#fff" },
+    accent: green,
+    info: { main: "#A1CF6C", contrastText: "#fff" }
   },
   overrides: {
     MuiGrid: {

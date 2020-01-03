@@ -15,15 +15,24 @@ const useStyles = makeStyles(theme => ({
 
 export default function WOTSection(props) {
   const classes = useStyles();
-  var backgroundColor = blue[300]; //default
+  var backgroundColor = "#152E38"; //default
   if (props.backgroundColor === "orange") {
-    backgroundColor = orange[400];
+    backgroundColor = "#EAB527";
   }
 
   return (
     <Card className={classes.card}>
-      <CardContent style={{ backgroundColor: backgroundColor }}>
-        <Typography variant="body2" color="textSecondary" component="p">
+      <CardContent
+        style={{
+          color: "#fff",
+          backgroundColor: backgroundColor
+        }}
+      >
+        <Typography
+          style={{ fontWeight: "bolder" }}
+          variant="body2"
+          component="p"
+        >
           {props.title}
         </Typography>
       </CardContent>

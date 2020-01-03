@@ -26,10 +26,10 @@ const useStyles1 = makeStyles(theme => ({
     backgroundColor: theme.palette.error.dark
   },
   info: {
-    backgroundColor: theme.palette.primary.main
+    backgroundColor: theme.palette.info.main
   },
   warning: {
-    backgroundColor: amber[600]
+    backgroundColor: theme.palette.secondary.main
   },
   icon: {
     fontSize: 20
