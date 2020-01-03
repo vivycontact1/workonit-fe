@@ -420,6 +420,7 @@ class Form101 extends Component {
               />
               <WOTGrid size="6">
                 <WOTFileUpload
+                  title={texts.idUploadNote}
                   uuid={this.props.uuid}
                   type="id"
                   action={this.uploadHandler}

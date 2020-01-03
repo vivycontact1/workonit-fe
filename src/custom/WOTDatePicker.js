@@ -38,6 +38,8 @@ export default function WOTDatePicker(props) {
       minDateMessage={props.minDateMessage}
       maxDateMessage={props.maxDateMessage}
       minDate={props.minDate}
+      okLabel="אישור"
+      cancelLabel="ביטול"
     />
   );
 }
