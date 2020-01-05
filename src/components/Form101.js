@@ -48,7 +48,11 @@ class Form101 extends Component {
       errors: { employee: {}, others: {} },
       city: null,
       settlement: null,
-      validate: false
+      creditedSettlement: false,
+      stateError: false,
+      submit: false,
+      isError: false,
+      errorMsg: null
     };
     this.restService = new RestService();
     this.signature = null;
@@ -62,7 +66,6 @@ class Form101 extends Component {
     /*bindings*/
     this.uploadHandler = this.uploadHandler.bind(this);
     this.handleSignature = this.handleSignature.bind(this);
-    this.signatureValidationMsg = null;
     this.attachments = {};
 
     /*services */
@@ -87,20 +90,9 @@ class Form101 extends Component {
 
   validateSubmit = values => {
     let isError = false;
+    let stateError = false;
     const errors = { employee: {}, others: {} };
-    //signature
-    if (!this.signature) {
-      isError = true;
-      if (!this.state.signatureValidationMsg) {
-        this.setState({ signatureValidationMsg: "חובה לחתום על הטופס" });
-      }
-    }
 
-    //city
-    if (!this.state.city) {
-      isError = true;
-      errors.city = "שדה חובה";
-    }
     if (!values.employee.gender) {
       errors.employee["gender"] = true;
       isError = true;
@@ -199,7 +191,6 @@ class Form101 extends Component {
     if (values.exemptionreasons.CREDITED_SETTLEMENT) {
       if (!this.state.settlement) {
         isError = true;
-        errors.settlementMsg = "שדה חובה";
       }
     }
 
@@ -231,37 +222,86 @@ class Form101 extends Component {
       }
     }
 
-    //signature
+    //set error for variables maintained in state
     if (!this.signature) {
-      isError = true;
+      errors.signature = texts.signatureValidationMsg;
+      stateError = true;
     }
-    this.setState({ errors: errors });
-    console.log(JSON.stringify(errors));
-    return isError;
+    if (!this.state.city) {
+      errors.city = texts.required;
+      stateError = true;
+    }
+    if (this.state.creditedSettlement && !this.state.settlement) {
+      errors.settlement = texts.required;
+      stateError = true;
+    }
+
+    this.setState({
+      errors: errors,
+      isError: isError,
+      stateError: stateError
+    });
   };
 
   setCity = city => {
-    const errors = this.state.errors;
-    errors.city = !city ? "שדה חובה" : null;
-
     this.setState({
-      city: city,
-      validate: true,
-      errors: errors
+      city: city
     });
+    this.setStateError(city ? null : texts.required, null, null);
   };
 
-  setCreditedSettlement = settlement => {
+  setSettlement = settlement => {
     this.setState({
       settlement: settlement
     });
+    this.setStateError(
+      null,
+      this.state.creditedSettlement && !settlement ? texts.required : null,
+      null
+    );
   };
 
+  setCreditedSettlement = event => {
+    this.setState({ creditedSettlement: event.target.checked });
+    this.setStateError(
+      null,
+      this.state.submit && event.target.checked && !this.state.settlement
+        ? texts.required
+        : null,
+      null
+    );
+  };
+
+  handleSignature(data) {
+    let msg = null;
+    this.signature = null;
+    if (!data) {
+      msg = texts.signatureValidationMsg;
+    } else if (data.length > 120000) {
+      msg = texts.signatureTooBig;
+    } else {
+      this.signature = data;
+    }
+    this.setStateError(null, null, msg);
+  }
+
+  setStateError(cityMsg, settlementMsg, signatureMsg) {
+    let stateError = false;
+    let errors = this.state.errors;
+    if (cityMsg || settlementMsg || signatureMsg) {
+      stateError = true;
+    }
+    errors.city = cityMsg;
+    errors.settlement = settlementMsg;
+    errors.signature = signatureMsg;
+
+    this.setState({ errors: errors, stateError: stateError });
+  }
+
   onSubmit = async values => {
-    if (this.validateSubmit(values)) {
+    if (this.state.isError) {
       return;
     }
-
     let data = transformData(
       values,
       this.state.city,
@@ -270,8 +310,7 @@ class Form101 extends Component {
       this.attachments
     );
 
-    console.log(JSON.stringify(data));
-
+    let errorMsg = null;
     /*post form data to backend*/
     await this.restService
       .post(baseUrl + "/employer/" + this.props.uuid + "/form101", data, {
@@ -284,16 +323,22 @@ class Form101 extends Component {
         }
       })
       .catch(function(error) {
-        console.log(error);
+        //error message for all unexpected errors
+        errorMsg = texts.error500;
         if (error.response) {
-          console.log("Error Calling backend: ", error.response);
+          console.log("Error Calling backend: ", error.response.status);
+          if (error.response.status.toString().startsWith(4)) {
+            //error msg for http 400 series
+            errorMsg = texts.error400;
+          }
         } else {
           console.log("Upload error. HTTP error/status code=", error.message);
         }
       });
+    this.setState({ errorMsg: errorMsg });
   };
 
-  validate = (values, errors) => {
+  validate = values => {
     /*const errors = {
       employer: {
         name: "",
@@ -307,20 +352,10 @@ class Form101 extends Component {
       errors.employee.first_name = "Required";
     }
     return errors;*/
-  };
-
-  handleSignature(data) {
-    let msg = null;
-    this.signature = null;
-    if (!data) {
-      msg = "חובה לחתום על הטופס";
-    } else if (data.length > 120000) {
-      msg = "חתימה אינה תקינה";
-    } else {
-      this.signature = data;
+    if (this.state.submit) {
+      this.validateSubmit(values);
     }
-    this.setState({ signatureValidationMsg: msg });
-  }
+  };
 
   render() {
     return (
@@ -348,7 +383,7 @@ class Form101 extends Component {
           submitting,
           pristine,
           values,
-          errors
+          hasValidationErrors
         }) => (
           <form onSubmit={handleSubmit} noValidate>
             <WOTSection title={texts.mainHeader}>
@@ -1047,6 +1082,7 @@ class Form101 extends Component {
                     <WOTCheckBox
                       label={texts.residentOfCreditedSettlementExemption}
                       name="exemptionreasons.CREDITED_SETTLEMENT"
+                      onClick={this.setCreditedSettlement}
                     />
                     {values.exemptionreasons.CREDITED_SETTLEMENT ? (
                       <Grid container>
@@ -1058,14 +1094,12 @@ class Form101 extends Component {
                         />
                         <WOTSearchSelect
                           size="4"
-                          onChange={this.setCreditedSettlement}
+                          onChange={this.setSettlement}
                           label={texts.settlement}
                           data={appData.credited_settlements}
                           required={true}
                         >
-                          <ValidationMsg
-                            msg={this.state.errors.settlementMsg}
-                          />
+                          <ValidationMsg msg={this.state.errors.settlement} />
                         </WOTSearchSelect>
                         <WOTGrid size="4">
                           <WOTFileUpload
@@ -1709,12 +1743,21 @@ class Form101 extends Component {
                   חתימת המבקש/ת
                 </Typography>
                 <WOTSignature onDraw={this.handleSignature} />
-
-                <ValidationMsg msg={this.state.signatureValidationMsg} />
+                <ValidationMsg msg={this.state.errors.signature} />
               </WOTBoxWrapper>
             </WOTSection>
 
             <Grid container alignItems="flex-start" spacing={2}>
+              <WOTGrid>
+                {this.state.errorMsg ? (
+                  <WOTSnackBar message={this.state.errorMsg} variant="error" />
+                ) : this.state.submit &&
+                  (hasValidationErrors ||
+                    this.state.isError ||
+                    this.state.stateError) ? (
+                  <ValidationMsg msg={texts.errorValidation} />
+                ) : null}
+              </WOTGrid>
               <Button
                 style={{ margin: 10 }}
                 type="button"
@@ -1730,7 +1773,11 @@ class Form101 extends Component {
                 variant="contained"
                 color="primary"
                 type="submit"
-                disabled={submitting}
+                onClick={() => {
+                  this.setState({ submit: true });
+                  this.validateSubmit(values);
+                }}
+                disabled={submitting || this.state.errorMsg}
               >
                 שלח טופס
               </Button>

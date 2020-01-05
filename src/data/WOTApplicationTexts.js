@@ -304,5 +304,13 @@ export const texts = {
   taxCoordinationNoIncomeProof: "צרפ/י הוכחות לחוסר הכנסה",
   taxCoordinationNoIncomeNote: `כגון: אישור משטרת הגבולות בגין שהייה בחו"ל, אישור מחלה וכיו"ב. בהעדר הוכחה יש לפנות לפקיד השומה.
   לתשומת לבך: דמי לידה ודמי אבטלה הינם הכנסה חייבת.`,
-  taxCoordinationTaxAccessorApproval: "צרפ/י אישור תיאום מס מפקיד השומה"
+  taxCoordinationTaxAccessorApproval: "צרפ/י אישור תיאום מס מפקיד השומה",
+  error400:
+    "this is 400 series. Please put appropriate error message(Check with support team)",
+  error500:
+    "this is 500 series. Please put appropriate error message(unexpected error. try again later)",
+  errorValidation: "There are errors. please check fields marked in red",
+  signatureValidationMsg: "חובה לחתום על הטופס",
+  signatureTooBig: "חתימה אינה תקינה",
+  required: "שדה חובה"
 };
