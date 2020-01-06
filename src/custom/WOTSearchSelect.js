@@ -9,8 +9,12 @@ class WOTSearchSelect extends Component {
     this.variant = props.variant == null ? "outlined" : props.variant;
     this.size = props.size == null ? "12" : props.size;
     this.state = {
-      error: false
+      error: props.error
     };
+  }
+
+  componentWillReceiveProps({ error }) {
+    this.setState({ ...this.state, error });
   }
 
   render() {
@@ -28,9 +32,7 @@ class WOTSearchSelect extends Component {
           renderInput={params => (
             <TextField
               {...params}
-              InputLabelProps={{
-                style: { color: this.state.error ? "red" : null }
-              }}
+              error={this.state.error}
               required={this.props.required}
               label={this.props.label}
               variant={this.variant}
@@ -38,7 +40,7 @@ class WOTSearchSelect extends Component {
             />
           )}
         />
-        {this.props.children}
+        <FieldValidation msg={this.state.error ? texts.required : null} />
       </WOTGrid>
     );
   }

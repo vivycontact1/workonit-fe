@@ -354,7 +354,7 @@ class Form101 extends Component {
           console.log("Upload error. HTTP error/status code=", error.message);
         }
       });
-    this.setState({ errorMsg: errorMsg, submit: false }); //this is after submit
+    this.setState({ errorMsg: errorMsg });
   };
 
   validate = values => {
@@ -1117,9 +1117,7 @@ class Form101 extends Component {
                           data={appData.credited_settlements}
                           error={!!this.state.errors.settlement}
                           required={true}
-                        >
-                          <ValidationMsg msg={this.state.errors.settlement} />
-                        </WOTSearchSelect>
+                        />
                         <WOTGrid size="4">
                           <WOTFileUpload
                             uuid={this.props.uuid}

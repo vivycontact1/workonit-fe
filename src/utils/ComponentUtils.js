@@ -1,11 +1,19 @@
 import React from "react";
-import { Typography } from "@material-ui/core";
+import { Typography, FormHelperText } from "@material-ui/core";
 
 export const ValidationMsg = props => {
   return (
     <Typography variant="body2" color="error">
       {props.msg}
     </Typography>
+  );
+};
+
+export const FieldValidation = props => {
+  return (
+    <FormHelperText style={{ color: "#f44336", marginRight: 19 }}>
+      {props.msg}
+    </FormHelperText>
   );
 };
 
@@ -19,11 +27,11 @@ export const getAdditionalYear = currentDate => {
 };
 
 export const serverDateFormat = date => {
-  const fYear = date.getFullYear()
-  const fMonth = ("" + (date.getMonth() + 1)).padStart(2, "0")
-  const fDay = ("" + date.getDate()).padStart(2, "0")
-  return `${fYear}-${fMonth}-${fDay}`
-}
+  const fYear = date.getFullYear();
+  const fMonth = ("" + (date.getMonth() + 1)).padStart(2, "0");
+  const fDay = ("" + date.getDate()).padStart(2, "0");
+  return `${fYear}-${fMonth}-${fDay}`;
+};
 
 export const transformDate = date => {
   return date && date instanceof Date ? serverDateFormat(date) : date;
