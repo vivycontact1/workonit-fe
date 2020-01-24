@@ -19,11 +19,11 @@ class WOTSearchSelect extends Component {
         <Autocomplete
           options={this.props.data}
           getOptionLabel={option => option.value}
-          style={{ padding: 5 }}
-          onClose={event => {
-            let value = event.target.innerHTML;
+          style={{ padding: 5, paddingBottom: 0 }}
+          onChange={(event, val) => {
+            let value = val && val.value;
             this.setState({ error: value ? false : true });
-            this.props.onChange(event.target.innerHTML);
+            this.props.onChange(value);
           }}
           renderInput={params => (
             <TextField
