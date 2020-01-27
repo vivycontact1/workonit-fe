@@ -306,10 +306,10 @@ export const texts = {
   לתשומת לבך: דמי לידה ודמי אבטלה הינם הכנסה חייבת.`,
   taxCoordinationTaxAccessorApproval: "צרפ/י אישור תיאום מס מפקיד השומה",
   error400:
-    "this is 400 series. Please put appropriate error message(Check with support team)",
+    "אנו מצטערים, אך ארעה שגיאה בעת שליחת הטופס. אנא פנו לתמיכה באימייל support@workonit.app",
   error500:
-    "this is 500 series. Please put appropriate error message(unexpected error. try again later)",
-  errorValidation: "There are errors. please check fields marked in red",
+    "אנו מצטערים, ארעה שגיאה לא מתוכננת, אנא נסו לשלוח את הטופס שוב בעוד מספר שניות. אם הבעיה חוזרת על עצמה, אנא פנו לתמיכה באימייל support@workonit.app",
+  errorValidation: "ישנן שגיאות בטופס (המסומנות באדום), נא לתקן את השגיאות ולשלוח את הטופס שוב",
   signatureValidationMsg: "חובה לחתום על הטופס",
   signatureTooBig: "חתימה אינה תקינה",
   required: "שדה חובה"

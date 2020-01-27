@@ -224,7 +224,7 @@ class Form101 extends Component {
 
     //set error for variables maintained in state
     if (!this.signature) {
-      errors.signature = texts.signatureValidationMsg;
+      errors.signature = errors.signature || texts.signatureValidationMsg;
       stateError = true;
     }
     if (!this.state.city) {
@@ -243,33 +243,56 @@ class Form101 extends Component {
     });
   };
 
+  getStateError(isNoCity, isNoSettlement, isNoSignature) {
+    return isNoCity || isNoSettlement || isNoSignature;
+  }
+
   setCity = city => {
+    let errors = this.state.errors;
+    errors.city = !city ? texts.required : null;
     this.setState({
-      city: city
+      city: city,
+      errors: errors,
+      stateError: this.getStateError(
+        errors.city,
+        errors.settlement,
+        errors.signature
+      )
     });
-    this.setStateError(city ? null : texts.required, null, null);
   };
 
   setSettlement = settlement => {
+    let errors = this.state.errors;
+    errors.settlement =
+      !settlement && this.state.creditedSettlement && this.state.submit
+        ? texts.required
+        : null;
     this.setState({
-      settlement: settlement
+      settlement: settlement,
+      errors: errors,
+      stateError: this.getStateError(
+        errors.city,
+        errors.settlement,
+        errors.signature
+      )
     });
-    this.setStateError(
-      null,
-      this.state.creditedSettlement && !settlement ? texts.required : null,
-      null
-    );
   };
 
   setCreditedSettlement = event => {
-    this.setState({ creditedSettlement: event.target.checked });
-    this.setStateError(
-      null,
-      this.state.submit && event.target.checked && !this.state.settlement
+    let errors = this.state.errors;
+    errors.settlement =
+      event.target.checked && !this.state.settlement && this.state.submit
         ? texts.required
-        : null,
-      null
-    );
+        : null;
+    this.setState({
+      creditedSettlement: event.target.checked,
+      errors: errors,
+      stateError: this.getStateError(
+        errors.city,
+        errors.settlement,
+        errors.signature
+      )
+    });
   };
 
   handleSignature(data) {
@@ -282,20 +305,16 @@ class Form101 extends Component {
     } else {
       this.signature = data;
     }
-    this.setStateError(null, null, msg);
-  }
-
-  setStateError(cityMsg, settlementMsg, signatureMsg) {
-    let stateError = false;
     let errors = this.state.errors;
-    if (cityMsg || settlementMsg || signatureMsg) {
-      stateError = true;
-    }
-    errors.city = cityMsg;
-    errors.settlement = settlementMsg;
-    errors.signature = signatureMsg;
-
-    this.setState({ errors: errors, stateError: stateError });
+    errors.signature = msg;
+    this.setState({
+      errors: errors,
+      stateError: this.getStateError(
+        errors.city,
+        errors.settlement,
+        errors.signature
+      )
+    });
   }
 
   onSubmit = async values => {
@@ -478,9 +497,8 @@ class Form101 extends Component {
                 label={texts.city}
                 data={appData.settlements}
                 required={true}
-              >
-                <ValidationMsg msg={this.state.errors.city} />
-              </WOTSearchSelect>
+                error={!!this.state.errors.city}
+              />
               <WOTTextFeild
                 size="3"
                 name="employee.address.street"
@@ -1097,10 +1115,9 @@ class Form101 extends Component {
                           onChange={this.setSettlement}
                           label={texts.settlement}
                           data={appData.credited_settlements}
+                          error={!!this.state.errors.settlement}
                           required={true}
-                        >
-                          <ValidationMsg msg={this.state.errors.settlement} />
-                        </WOTSearchSelect>
+                        />
                         <WOTGrid size="4">
                           <WOTFileUpload
                             uuid={this.props.uuid}
@@ -1749,7 +1766,15 @@ class Form101 extends Component {
 
             <Grid container alignItems="flex-start" spacing={2}>
               <WOTGrid>
-                {this.state.errorMsg ? (
+                {this.state.submit &&
+                (hasValidationErrors ||
+                  this.state.isError ||
+                  this.state.stateError) ? (
+                  <WOTSnackBar
+                    message={texts.errorValidation}
+                    variant="error"
+                  />
+                ) : this.state.errorMsg && !this.state.submit ? (
                   <WOTSnackBar message={this.state.errorMsg} variant="error" />
                 ) : this.state.submit &&
                   (hasValidationErrors ||
