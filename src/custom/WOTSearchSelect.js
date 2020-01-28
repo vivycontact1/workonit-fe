@@ -2,6 +2,8 @@ import React, { Component } from "react";
 import { TextField } from "@material-ui/core";
 import Autocomplete from "@material-ui/lab/Autocomplete";
 import WOTGrid from "./WOTGrid";
+import { texts } from "../data/WOTApplicationTexts.js";
+import { FieldValidation } from "../utils/ComponentUtils.js";
 
 class WOTSearchSelect extends Component {
   constructor(props) {
