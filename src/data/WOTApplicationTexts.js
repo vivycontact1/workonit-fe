@@ -306,9 +306,9 @@ export const texts = {
   לתשומת לבך: דמי לידה ודמי אבטלה הינם הכנסה חייבת.`,
   taxCoordinationTaxAccessorApproval: "צרפ/י אישור תיאום מס מפקיד השומה",
   error400:
-    "אנו מצטערים, אך ארעה שגיאה בעת שליחת הטופס. אנא פנו לתמיכה באימייל support@workonit.app",
+    "אנו מצטערים, אך ארעה שגיאה בעת שליחת הטופס. אנא פנו לתמיכה באימייל support@workonit.co.il",
   error500:
-    "אנו מצטערים, ארעה שגיאה לא מתוכננת, אנא נסו לשלוח את הטופס שוב בעוד מספר שניות. אם הבעיה חוזרת על עצמה, אנא פנו לתמיכה באימייל support@workonit.app",
+    "אנו מצטערים, ארעה שגיאה לא מתוכננת, אנא נסו לשלוח את הטופס שוב בעוד מספר שניות. אם הבעיה חוזרת על עצמה, אנא פנו לתמיכה באימייל support@workonit.co.il",
   errorValidation:
     "ישנן שגיאות בטופס (המסומנות באדום), נא לתקן את השגיאות ולשלוח את הטופס שוב",
   signatureValidationMsg: "חובה לחתום על הטופס",
@@ -332,7 +332,7 @@ export const texts = {
   passwordLength: "סיסמה חייבת להיות באורך של 8 עד 32 תווים",
   allowedLength: "בין {0} ל- {1} תווים בלבד",
   invalidLink: "קוד האימות אינו תקין",
-  expiredLink: "פג תוקפו של הקישור, אנא פנה לתמיכה support@workonit.app וצרף את הקישור הנ״ל",
+  expiredLink: "פג תוקפו של הקישור, אנא פנה לתמיכה support@workonit.co.il וצרף את הקישור הנ״ל",
   employerApprovedMsg: "חשבונך הופעל בהצלחה.",
   employerApprovedMsgDetails: [
     " ",
@@ -343,7 +343,7 @@ export const texts = {
     " ",
     "אימייל נוסף ישלח לאחר אישור החשבון ע״י צוות Workonit",
     " ",
-    "למידע נוסף ניתן לפנות באימייל ל- support@workonit.app"
+    "למידע נוסף ניתן לפנות באימייל ל- support@workonit.co.il"
   ],
   deductionFileNumberExists: "מספר תיק הניכויים כבר קיים במערכת",
   emailExists: "כתובת האימייל כבר קיימת במערכת, אנא השתמש באימייל אחר"
