@@ -31,6 +31,8 @@ class WOTSearchSelect extends Component {
             this.setState({ error: value ? false : true });
             this.props.onChange(value);
           }}
+          freeSolo={this.props.freeSolo}
+          noOptionsText={texts.noOptionsText}
           renderInput={params => (
             <TextField
               {...params}

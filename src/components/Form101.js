@@ -239,7 +239,8 @@ class Form101 extends Component {
     this.setState({
       errors: errors,
       isError: isError,
-      stateError: stateError
+      stateError: stateError,
+      errorMsg: null
     });
   };
 
@@ -257,7 +258,8 @@ class Form101 extends Component {
         errors.city,
         errors.settlement,
         errors.signature
-      )
+      ),
+      errorMsg: null
     });
   };
 
@@ -274,7 +276,8 @@ class Form101 extends Component {
         errors.city,
         errors.settlement,
         errors.signature
-      )
+      ),
+      errorMsg: null
     });
   };
 
@@ -291,7 +294,8 @@ class Form101 extends Component {
         errors.city,
         errors.settlement,
         errors.signature
-      )
+      ),
+      errorMsg: null
     });
   };
 
@@ -313,12 +317,13 @@ class Form101 extends Component {
         errors.city,
         errors.settlement,
         errors.signature
-      )
+      ),
+      errorMsg: null
     });
   }
 
   onSubmit = async values => {
-    if (this.state.isError) {
+    if (this.state.isError || this.state.stateError) {
       return;
     }
     let data = transformData(
@@ -371,6 +376,9 @@ class Form101 extends Component {
       errors.employee.first_name = "Required";
     }
     return errors;*/
+    this.setState({
+      errorMsg: null
+    });
     if (this.state.submit) {
       this.validateSubmit(values);
     }
@@ -510,6 +518,13 @@ class Form101 extends Component {
                 name="employee.address.house_number"
                 label={texts.houseNumber}
                 required={true}
+                validator={value =>
+                  value
+                    ? value.length > 8
+                      ? texts.lengthText.replace("{0}", 8)
+                      : undefined
+                    : texts.required
+                }
               />
               <WOTTextFeild
                 size="3"
@@ -1644,7 +1659,7 @@ class Form101 extends Component {
                                 label={texts.deductionFileNumber}
                                 validator={value =>
                                   isNaN(value) || value.length !== 9
-                                    ? "Not a valid file Number"
+                                    ? texts.notValidFileNumber
                                     : null
                                 }
                                 required
@@ -1774,14 +1789,14 @@ class Form101 extends Component {
                     message={texts.errorValidation}
                     variant="error"
                   />
-                ) : this.state.errorMsg && !this.state.submit ? (
-                  <WOTSnackBar message={this.state.errorMsg} variant="error" />
-                ) : this.state.submit &&
-                  (hasValidationErrors ||
-                    this.state.isError ||
-                    this.state.stateError) ? (
-                  <ValidationMsg msg={texts.errorValidation} />
-                ) : null}
+                ) : (
+                  this.state.errorMsg && (
+                    <WOTSnackBar
+                      message={this.state.errorMsg}
+                      variant="error"
+                    />
+                  )
+                )}
               </WOTGrid>
               <Button
                 style={{ margin: 10 }}
@@ -1799,10 +1814,10 @@ class Form101 extends Component {
                 color="primary"
                 type="submit"
                 onClick={() => {
-                  this.setState({ submit: true });
+                  this.setState({ submit: true, errorMsg: null });
                   this.validateSubmit(values);
                 }}
-                disabled={submitting || this.state.errorMsg}
+                disabled={submitting}
               >
                 שלח טופס
               </Button>

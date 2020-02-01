@@ -5,12 +5,16 @@ import "./index.css";
 import App from "./App";
 import * as serviceWorker from "./serviceWorker";
 import FormComponent from "./components/FormComponent";
+import Registration from "./components/Registration";
+import Confirmation from "./components/Confirmation";
 
 const routing = (
   <Router>
     <div>
       <Route exact path="/" component={App} />
       <Route path="/101" component={FormComponent} />
+      <Route path="/employer/registration" component={Registration} />
+      <Route path="/employer/confirm" component={Confirmation} />
     </div>
   </Router>
 );

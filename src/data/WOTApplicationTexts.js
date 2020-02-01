@@ -309,8 +309,42 @@ export const texts = {
     "אנו מצטערים, אך ארעה שגיאה בעת שליחת הטופס. אנא פנו לתמיכה באימייל support@workonit.app",
   error500:
     "אנו מצטערים, ארעה שגיאה לא מתוכננת, אנא נסו לשלוח את הטופס שוב בעוד מספר שניות. אם הבעיה חוזרת על עצמה, אנא פנו לתמיכה באימייל support@workonit.app",
-  errorValidation: "ישנן שגיאות בטופס (המסומנות באדום), נא לתקן את השגיאות ולשלוח את הטופס שוב",
+  errorValidation:
+    "ישנן שגיאות בטופס (המסומנות באדום), נא לתקן את השגיאות ולשלוח את הטופס שוב",
   signatureValidationMsg: "חובה לחתום על הטופס",
   signatureTooBig: "חתימה אינה תקינה",
-  required: "שדה חובה"
+  required: "שדה חובה",
+  noOptionsText: "",
+  lengthText: "מקסימום {0} תווים",
+  notValidFileNumber: "מספר תיק ניכויים לא תקין",
+  payroll_software: "תוכנת שכר",
+  payroll_other: "תוכנה אחרת בשימוש",
+  password: "סיסמה",
+  sectionEmployerRegistration: "רישום מעסיק",
+  employerCreated: "חשבון המעסיק נוצר בהצלחה על מנת להתחיל להשתמש בחשבון:",
+  employerCreatedDetails: [
+    "",
+    "1. יש צורך לאמת את כתובת האימייל, נא לבדוק את תיבת המייל ולעקוב אחר ההוראות המצורפות (במידה והמייל לא התקבל, יש לבדוק את תיבת הספאם)",
+    "",
+    "2. כמו כן, יש להמתין לאישור החשבון ע״י צוות Workonit"
+  ],
+  sectionEmployerConfirmation: "אימות מעסיק",
+  passwordLength: "סיסמה חייבת להיות באורך של 8 עד 32 תווים",
+  allowedLength: "בין {0} ל- {1} תווים בלבד",
+  invalidLink: "קוד האימות אינו תקין",
+  expiredLink: "פג תוקפו של הקישור, אנא פנה לתמיכה support@workonit.app וצרף את הקישור הנ״ל",
+  employerApprovedMsg: "חשבונך הופעל בהצלחה.",
+  employerApprovedMsgDetails: [
+    " ",
+    "שירות כרטיס העובד הדיגיטלי (טופס 101) זמין בקישור הבא"
+  ],
+  employerNotApprovedMsg: "תודה, חשבונך אומת בהצלחה, נא להמתין לאישור החשבון ע״י צוות Workonit",
+  employerNotApprovedMsgDetails: [
+    " ",
+    "אימייל נוסף ישלח לאחר אישור החשבון ע״י צוות Workonit",
+    " ",
+    "למידע נוסף ניתן לפנות באימייל ל- support@workonit.app"
+  ],
+  deductionFileNumberExists: "מספר תיק הניכויים כבר קיים במערכת",
+  emailExists: "כתובת האימייל כבר קיימת במערכת, אנא השתמש באימייל אחר"
 };
