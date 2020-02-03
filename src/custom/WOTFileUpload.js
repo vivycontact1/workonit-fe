@@ -54,7 +54,7 @@ class WOTFileUpload extends Component {
           {
             file_name: file.name,
             size: file.size,
-            content_type: contentTypes.pdf
+            content_type: file.type
           },
           {
             headers: { "Content-Type": contentTypes.json }
@@ -77,6 +77,11 @@ class WOTFileUpload extends Component {
           errorMsg = texts.fileUploadError;
           if (error && error.response) {
             console.log("Error Calling backend: ", error.response.status);
+            if (error.response.status === 409) {
+              if (error.response.data.code === "CONFLICT_UPLOAD_FILE_TYPE") {
+                errorMsg = texts.fileNotSupported;
+              }
+            }
           } else {
             console.log("Upload error. HTTP error/status code=", error.message);
           }
@@ -93,7 +98,7 @@ class WOTFileUpload extends Component {
     if (!errorMsg) {
       await this.restService
         .post(s3url, data, {
-          headers: { "Content-Type": contentTypes.pdf }
+          headers: { "Content-Type": file.type }
         })
         .then(response => {
           if (fileName.length > 15) {
@@ -199,7 +204,7 @@ class WOTFileUpload extends Component {
               <input
                 type="file"
                 style={{ display: "none" }}
-                accept={contentTypes.pdf}
+                accept="image/x-png,image/gif,image/jpeg,application/pdf"
               />
             </Button>
           </WOTGrid>
