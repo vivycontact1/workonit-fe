@@ -43,7 +43,6 @@ import {
   youngAge,
   childNotInCustody
 } from "../utils/ComponentUtils.js";
-import { isBrowser, BrowserView } from "react-device-detect";
 
 class Form101 extends Component {
   constructor(props) {
@@ -58,7 +57,8 @@ class Form101 extends Component {
       submit: false,
       isError: false,
       errorMsg: null,
-      successUrl: null
+      successUrl: null,
+      email: null
     };
     this.formStyle = null;
     this.signature = null;
@@ -343,6 +343,7 @@ class Form101 extends Component {
     let errorMsg = null;
     let successUrl = null;
     this.formStyle = { filter: "blur(3px" };
+    this.setState({ email: values.employee.email });
     /*post form data to backend*/
     await this.restService
       .post(baseUrl + "/employer/" + this.props.uuid + "/form101", data, {
@@ -1853,17 +1854,21 @@ class Form101 extends Component {
                   <Fragment>
                     <WOTSnackBar
                       message={texts.formSubmitMsg}
-                      extraLines={isBrowser && texts.formSubmitExtraDeskTopMsg}
+                      extraLines={[
+                        texts.formSubmitExtraMsg1.replace(
+                          "{email}",
+                          this.state.email
+                        ),
+                        texts.formSubmitExtraMsg2
+                      ]}
                       variant="success"
                     />
-                    <BrowserView>
-                      <Grid style={{ paddingTop: 20 }}>
-                        <Link href={this.state.successUrl}>
-                          &nbsp;
-                          {this.state.successUrl}
-                        </Link>
-                      </Grid>
-                    </BrowserView>
+                    <Grid style={{ paddingTop: 20 }}>
+                      <Link href={this.state.successUrl}>
+                        &nbsp;
+                        {this.state.successUrl}
+                      </Link>
+                    </Grid>
                   </Fragment>
                 )}
               </DialogContent>

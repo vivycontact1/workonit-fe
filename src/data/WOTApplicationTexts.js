@@ -352,9 +352,8 @@ export const texts = {
   fileUploadError: "שגיאה ארעה בעת העלאת הקובץ",
   fileUploadCloudError: "שגיאה ארעה בעת העלאת הקובץ",
   fileTooBig: "הקובץ גדול מידי, גודל מקסימלי אפשרי {0}",
-  formSubmitTitle: "101 form",
-    formSubmitMsg: "Form has been successfully submitted.",
-    formSubmitExtraDeskTopMsg: [
-      "Please click on the below link to access the pdf"
-    ]
+  formSubmitTitle: "כרטיס עובד (טופס 101)",
+  formSubmitMsg: "Form has been successfully submitted.",
+  formSubmitExtraMsg1: "PDF version will be sent to your {email} .",
+  formSubmitExtraMsg2: "Please click on the below link to access the pdf"
 };
