@@ -351,5 +351,10 @@ export const texts = {
   emailExists: "כתובת האימייל כבר קיימת במערכת, אנא השתמש באימייל אחר",
   fileUploadError: "שגיאה ארעה בעת העלאת הקובץ",
   fileUploadCloudError: "שגיאה ארעה בעת העלאת הקובץ",
-  fileTooBig: "הקובץ גדול מידי, גודל מקסימלי אפשרי {0}"
+  fileTooBig: "הקובץ גדול מידי, גודל מקסימלי אפשרי {0}",
+  formSubmitTitle: "101 form",
+    formSubmitMsg: "Form has been successfully submitted.",
+    formSubmitExtraDeskTopMsg: [
+      "Please click on the below link to access the pdf"
+    ]
 };
