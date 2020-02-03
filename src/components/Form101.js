@@ -11,7 +11,11 @@ import {
   Grid,
   Button,
   Tooltip,
-  FormLabel
+  FormLabel,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  Link
 } from "@material-ui/core";
 import { texts } from "../data/WOTApplicationTexts.js";
 
@@ -52,9 +56,11 @@ class Form101 extends Component {
       stateError: false,
       submit: false,
       isError: false,
-      errorMsg: null
+      errorMsg: null,
+      successUrl: null,
+      email: null
     };
-    this.restService = new RestService();
+    this.formStyle = null;
     this.signature = null;
 
     /*  default data */
@@ -335,6 +341,9 @@ class Form101 extends Component {
     );
 
     let errorMsg = null;
+    let successUrl = null;
+    this.formStyle = { filter: "blur(3px" };
+    this.setState({ email: values.employee.email });
     /*post form data to backend*/
     await this.restService
       .post(baseUrl + "/employer/" + this.props.uuid + "/form101", data, {
@@ -342,8 +351,7 @@ class Form101 extends Component {
       })
       .then(response => {
         if (response.data && response.data.id) {
-          window.location.href =
-            baseUrl + "/form101/" + response.data.id + "/pdf";
+          successUrl = baseUrl + "/form101/" + response.data.id + "/pdf";
         }
       })
       .catch(function(error) {
@@ -359,7 +367,7 @@ class Form101 extends Component {
           console.log("Upload error. HTTP error/status code=", error.message);
         }
       });
-    this.setState({ errorMsg: errorMsg });
+    this.setState({ successUrl: successUrl, errorMsg: errorMsg });
   };
 
   validate = values => {
@@ -412,7 +420,7 @@ class Form101 extends Component {
           values,
           hasValidationErrors
         }) => (
-          <form onSubmit={handleSubmit} noValidate>
+          <form onSubmit={handleSubmit} noValidate style={this.formStyle}>
             <WOTSection title={texts.mainHeader}>
               <WOTRadioGroup>
                 <WOTRadioButton
@@ -1774,7 +1782,12 @@ class Form101 extends Component {
                   <br />
                   חתימת המבקש/ת
                 </Typography>
-                <WOTSignature onDraw={this.handleSignature} />
+                <WOTSignature
+                  onDraw={this.handleSignature}
+                  disableButton={
+                    !!(this.state.successUrl || this.state.errorMsg)
+                  }
+                />
                 <ValidationMsg msg={this.state.errors.signature} />
               </WOTBoxWrapper>
             </WOTSection>
@@ -1782,28 +1795,25 @@ class Form101 extends Component {
             <Grid container alignItems="flex-start" spacing={2}>
               <WOTGrid>
                 {this.state.submit &&
-                (hasValidationErrors ||
-                  this.state.isError ||
-                  this.state.stateError) ? (
-                  <WOTSnackBar
-                    message={texts.errorValidation}
-                    variant="error"
-                  />
-                ) : (
-                  this.state.errorMsg && (
+                  (hasValidationErrors ||
+                    this.state.isError ||
+                    this.state.stateError) && (
                     <WOTSnackBar
-                      message={this.state.errorMsg}
+                      message={texts.errorValidation}
                       variant="error"
                     />
-                  )
-                )}
+                  )}
               </WOTGrid>
               <Button
                 style={{ margin: 10 }}
                 type="button"
                 variant="contained"
                 onClick={reset}
-                disabled={submitting || pristine}
+                disabled={
+                  submitting ||
+                  pristine ||
+                  !!(this.state.successUrl || this.state.errorMsg)
+                }
               >
                 אפס טופס
               </Button>
@@ -1817,11 +1827,52 @@ class Form101 extends Component {
                   this.setState({ submit: true, errorMsg: null });
                   this.validateSubmit(values);
                 }}
-                disabled={submitting}
+                disabled={
+                  submitting || !!(this.state.successUrl || this.state.errorMsg)
+                }
               >
                 שלח טופס
               </Button>
             </Grid>
+            <Dialog
+              aria-labelledby="submit-dialog"
+              open={!!(this.state.successUrl || this.state.errorMsg)}
+              dir="rtl"
+            >
+              <DialogTitle
+                style={{ backgroundColor: "#152E38", color: "#fff" }}
+                dir="rtl"
+                id="submit-dialog"
+              >
+                {texts.formSubmitTitle}
+              </DialogTitle>
+              <DialogContent dividers>
+                {this.state.errorMsg && (
+                  <WOTSnackBar message={this.state.errorMsg} variant="error" />
+                )}
+                {this.state.successUrl && (
+                  <Fragment>
+                    <WOTSnackBar
+                      message={texts.formSubmitMsg}
+                      extraLines={[
+                        texts.formSubmitExtraMsg1.replace(
+                          "{email}",
+                          this.state.email
+                        ),
+                        texts.formSubmitExtraMsg2
+                      ]}
+                      variant="success"
+                    />
+                    <Grid style={{ paddingTop: 20 }}>
+                      <Link href={this.state.successUrl}>
+                        &nbsp;
+                        {this.state.successUrl}
+                      </Link>
+                    </Grid>
+                  </Fragment>
+                )}
+              </DialogContent>
+            </Dialog>
           </form>
         )}
       />

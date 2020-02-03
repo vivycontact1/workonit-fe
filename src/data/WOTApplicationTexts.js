@@ -351,5 +351,9 @@ export const texts = {
   emailExists: "כתובת האימייל כבר קיימת במערכת, אנא השתמש באימייל אחר",
   fileUploadError: "שגיאה ארעה בעת העלאת הקובץ",
   fileUploadCloudError: "שגיאה ארעה בעת העלאת הקובץ",
-  fileTooBig: "הקובץ גדול מידי, גודל מקסימלי אפשרי {0}"
+  fileTooBig: "הקובץ גדול מידי, גודל מקסימלי אפשרי {0}",
+  formSubmitTitle: "כרטיס עובד (טופס 101)",
+  formSubmitMsg: "תודה שהשתמשתם בשירות כרטיס העובד הדיגיטלי של Workonit ",
+  formSubmitExtraMsg1: "אימייל עם הטופס 101 (PDF) נשלח ל- {email}",
+  formSubmitExtraMsg2: "ניתן ללחוץ על הקישור הבא כדי לפתוח את הטופס בדפדפן"
 };

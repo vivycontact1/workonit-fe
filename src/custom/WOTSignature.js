@@ -7,7 +7,7 @@ class WOTSignature extends Component {
   constructor(props) {
     super(props);
     this.size = props.size == null ? "12" : props.size;
-    this.state = { width: 480 };
+    this.state = { width: 480, disableButton: false };
     this.data = null;
   }
 
@@ -39,6 +39,10 @@ class WOTSignature extends Component {
 
   componentWillUnmount() {
     window.removeEventListener("resize", this.setWidth.bind(this));
+  }
+
+  componentWillReceiveProps({ disableButton }) {
+    this.setState({ ...this.state, disableButton });
   }
 
   signature = {};
@@ -80,7 +84,12 @@ class WOTSignature extends Component {
           />
         </Grid>
         <Grid item style={{ marginTop: 16 }}>
-          <Button type="button" variant="contained" onClick={this.clear}>
+          <Button
+            type="button"
+            variant="contained"
+            onClick={this.clear}
+            disabled={this.state.disableButton}
+          >
             {texts.clearSignature}
           </Button>
         </Grid>

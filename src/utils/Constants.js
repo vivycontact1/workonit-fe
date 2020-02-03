@@ -43,4 +43,4 @@ export const contentTypes = {
   gif: "image/gif"
 };
 
-export const defaultFileSize = 5000000;
+export const defaultFileSize = 5242880;
