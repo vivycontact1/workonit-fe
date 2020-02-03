@@ -332,13 +332,15 @@ export const texts = {
   passwordLength: "סיסמה חייבת להיות באורך של 8 עד 32 תווים",
   allowedLength: "בין {0} ל- {1} תווים בלבד",
   invalidLink: "קוד האימות אינו תקין",
-  expiredLink: "פג תוקפו של הקישור, אנא פנה לתמיכה support@workonit.co.il וצרף את הקישור הנ״ל",
+  expiredLink:
+    "פג תוקפו של הקישור, אנא פנה לתמיכה support@workonit.co.il וצרף את הקישור הנ״ל",
   employerApprovedMsg: "חשבונך הופעל בהצלחה.",
   employerApprovedMsgDetails: [
     " ",
     "שירות כרטיס העובד הדיגיטלי (טופס 101) זמין בקישור הבא"
   ],
-  employerNotApprovedMsg: "תודה, חשבונך אומת בהצלחה, נא להמתין לאישור החשבון ע״י צוות Workonit",
+  employerNotApprovedMsg:
+    "תודה, חשבונך אומת בהצלחה, נא להמתין לאישור החשבון ע״י צוות Workonit",
   employerNotApprovedMsgDetails: [
     " ",
     "אימייל נוסף ישלח לאחר אישור החשבון ע״י צוות Workonit",
@@ -346,5 +348,8 @@ export const texts = {
     "למידע נוסף ניתן לפנות באימייל ל- support@workonit.co.il"
   ],
   deductionFileNumberExists: "מספר תיק הניכויים כבר קיים במערכת",
-  emailExists: "כתובת האימייל כבר קיימת במערכת, אנא השתמש באימייל אחר"
+  emailExists: "כתובת האימייל כבר קיימת במערכת, אנא השתמש באימייל אחר",
+  fileUploadError: "שגיאה ארעה בעת העלאת הקובץ",
+  fileUploadCloudError: "שגיאה ארעה בעת העלאת הקובץ",
+  fileTooBig: "הקובץ גדול מידי, גודל מקסימלי אפשרי {0}"
 };

@@ -2,10 +2,15 @@ import React, { Component, Fragment } from "react";
 import { Button, Tooltip, LinearProgress, Typography } from "@material-ui/core";
 import CloudUploadIcon from "@material-ui/icons/CloudUpload";
 import RestService from "../services/RestService.js";
-import { contentTypes, baseUrl } from "./../utils/Constants.js";
+import {
+  contentTypes,
+  baseUrl,
+  defaultFileSize
+} from "./../utils/Constants.js";
 import { texts } from "../data/WOTApplicationTexts.js";
 import WOTSnackBar from "./WOTSnackBar";
 import WOTGrid from "./WOTGrid.js";
+import { bytesToSize } from "../utils/ComponentUtils.js";
 
 class WOTFileUpload extends Component {
   constructor(props) {
@@ -13,70 +18,70 @@ class WOTFileUpload extends Component {
     this.state = {
       uploading: false,
       displayName: null,
-      error: null,
       fileObj: {
         type: null,
         file_name: null,
         signedObject: null
-      }
+      },
+      errorMsg: null
     };
     this.restService = new RestService();
   }
 
   handleUploadFile = async event => {
-    if (this.state.uploading) {
+    let file = event.target.files[0];
+    this.setState({ uploading: true });
+    if (this.state.uploading || !file) {
       return;
     }
 
-    let file = event.target.files[0];
-    let displayName = file.name;
+    let fileName = file.name;
+    let displayName = null;
     let s3url = null;
     let formValues = null;
+    let errorMsg = null;
 
-    if (displayName.length > 15) {
-      displayName =
-        displayName.substring(0, 10) + "..." + displayName.split(".").pop();
+    if (file.size > defaultFileSize) {
+      console.log("file is too big");
+      errorMsg = texts.fileTooBig.replace("{0}", bytesToSize(defaultFileSize));
     }
 
-    this.setState({ displayName: displayName, uploading: true });
-
     /*get the info to upload from backend to call s3*/
-    await this.restService
-      .post(
-        baseUrl + "/employer/" + this.props.uuid + "/signed-s3-upload",
-        {
-          file_name: file.name,
-          size: file.size,
-          content_type: contentTypes.pdf
-        },
-        {
-          headers: { "Content-Type": contentTypes.json }
-        }
-      )
-      .then(response => {
-        s3url = response.data.url;
-        formValues = response.data.fields;
+    if (!errorMsg) {
+      await this.restService
+        .post(
+          baseUrl + "/employer/" + this.props.uuid + "/signed-s3-upload",
+          {
+            file_name: file.name,
+            size: file.size,
+            content_type: contentTypes.pdf
+          },
+          {
+            headers: { "Content-Type": contentTypes.json }
+          }
+        )
+        .then(response => {
+          s3url = response.data.url;
+          formValues = response.data.fields;
 
-        this.setState({
-          fileObj: {
-            type: this.props.type,
-            file_name: formValues.key,
-            signed_object: response.data.signed_object
+          this.setState({
+            fileObj: {
+              type: this.props.type,
+              file_name: formValues.key,
+              signed_object: response.data.signed_object
+            }
+          });
+        })
+        .catch(function(error) {
+          displayName = null;
+          errorMsg = texts.fileUploadError;
+          if (error && error.response) {
+            console.log("Error Calling backend: ", error.response.status);
+          } else {
+            console.log("Upload error. HTTP error/status code=", error.message);
           }
         });
-      })
-      .catch(function(error) {
-        this.setState({ displayName: null, uploading: false });
-
-        console.log(error);
-
-        if (error.response) {
-          console.log("Error Calling backend: ", error.response.status);
-        } else {
-          console.log("Upload error. HTTP error/status code=", error.message);
-        }
-      });
-
+    }
     /*upload to s3*/
     const data = new FormData();
 
@@ -85,36 +90,38 @@ class WOTFileUpload extends Component {
     }
 
     data.append("file", file);
-    if (file.size > 5000000) {
-      console.log("file is too big");
-      return;
-    }
-
-    await this.restService
-      .post(s3url, data, {
-        headers: { "Content-Type": contentTypes.pdf }
-      })
-      .then(response => {
-        this.setState({
-          uploading: false
+    if (!errorMsg) {
+      await this.restService
+        .post(s3url, data, {
+          headers: { "Content-Type": contentTypes.pdf }
+        })
+        .then(response => {
+          if (fileName.length > 15) {
+            displayName =
+              fileName.substring(0, 10) + "..." + fileName.split(".").pop();
+          }
+          console.log("File " + file.name + " is uploaded");
+          this.props.action(this.props.type, this.state.fileObj);
+        })
+        .catch(function(error) {
+          errorMsg = texts.fileUploadCloudError;
+          if (error && error.response) {
+            //HTTP error happened
+            console.log(
+              "Upload error. HTTP error/status code=",
+              error.response.status
+            );
+          } else {
+            //some other error happened
+            console.log("Upload error. HTTP error/status code=", error.message);
+          }
         });
-        console.log("File " + file.name + " is uploaded");
-        this.props.action(this.props.type, this.state.fileObj);
-      })
-      .catch(function(error) {
-        console.log(error);
-
-        if (error.response) {
-          //HTTP error happened
-          console.log(
-            "Upload error. HTTP error/status code=",
-            error.response.status
-          );
-        } else {
-          //some other error happened
-          console.log("Upload error. HTTP error/status code=", error.message);
-        }
-      });
+    }
+    this.setState({
+      displayName: displayName,
+      uploading: false,
+      errorMsg: errorMsg
+    });
     //*/
   };
 
@@ -154,7 +161,7 @@ class WOTFileUpload extends Component {
   render() {
     return (
       <Fragment>
-        {!this.state.displayName ? (
+        {!this.state.uploading ? (
           <WOTGrid style={{ padding: 5 }}>
             <Typography
               style={{ paddingRight: 10 }}
@@ -163,7 +170,6 @@ class WOTFileUpload extends Component {
             >
               {this.props.title}
             </Typography>
-
             <Button
               style={
                 this.props.title
@@ -175,12 +181,12 @@ class WOTFileUpload extends Component {
                       paddingBottom: 14
                     }
               }
-              disabled={this.state.uploadDisabled}
+              disabled={this.state.uploading}
               onChange={event => this.handleUploadFile(event)}
               component="label"
             >
               <Tooltip title={texts.attachFiles}>
-                {this.state.uploadDisabled ? (
+                {this.state.uploading ? (
                   <CloudUploadIcon
                     style={{ fontSize: "30px" }}
                   ></CloudUploadIcon>
@@ -197,8 +203,7 @@ class WOTFileUpload extends Component {
               />
             </Button>
           </WOTGrid>
-        ) : null}
-        {this.state.uploading ? (
+        ) : (
           <WOTGrid
             style={{
               marginTop: 20,
@@ -207,9 +212,9 @@ class WOTFileUpload extends Component {
           >
             <LinearProgress variant="query" />
           </WOTGrid>
-        ) : null}
+        )}
 
-        {this.state.displayName && !this.state.uploading ? (
+        {this.state.displayName && (
           <WOTGrid
             style={{
               padding: 5
@@ -222,7 +227,10 @@ class WOTFileUpload extends Component {
               onClose={event => this.handleFileCancel(event)}
             />
           </WOTGrid>
-        ) : null}
+        )}
+        {this.state.errorMsg && (
+          <WOTSnackBar variant="error" message={this.state.errorMsg} />
+        )}
       </Fragment>
     );
   }
