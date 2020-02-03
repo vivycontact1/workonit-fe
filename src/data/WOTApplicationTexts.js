@@ -353,7 +353,7 @@ export const texts = {
   fileUploadCloudError: "שגיאה ארעה בעת העלאת הקובץ",
   fileTooBig: "הקובץ גדול מידי, גודל מקסימלי אפשרי {0}",
   formSubmitTitle: "כרטיס עובד (טופס 101)",
-  formSubmitMsg: "Form has been successfully submitted.",
-  formSubmitExtraMsg1: "PDF version will be sent to your {email} .",
-  formSubmitExtraMsg2: "Please click on the below link to access the pdf"
+  formSubmitMsg: "תודה שהשתמשתם בשירות כרטיס העובד הדיגיטלי של Workonit ",
+  formSubmitExtraMsg1: "אימייל עם הטופס 101 (PDF) נשלח ל- {email}",
+  formSubmitExtraMsg2: "ניתן ללחוץ על הקישור הבא כדי לפתוח את הטופס בדפדפן"
 };
